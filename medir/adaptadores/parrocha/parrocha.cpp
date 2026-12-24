@@ -39,7 +39,7 @@ int main(int argc, char **argv) {
     tune_thread();
     const char *path = argv[1], *prefix = argv[3];
     int side = atoi(argv[2]);
-    printf("{\"paso\":\"motor\",\"nombre\":\"parrocha\",\"version\":\"%s\"}\n", PARROCHA_VERSION);
+    printf("{\"paso\":\"motor\",\"nombre\":\"parrocha\",\"version\":\"%s\"}\n", ARENA_VERSION);
     fflush(stdout);
 
     double t = now();
