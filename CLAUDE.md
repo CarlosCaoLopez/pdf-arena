@@ -174,7 +174,7 @@ Las cifras están en la web. Lo que conviene saber al medir y al juzgar (el rest
 
 ## Estabilidad (sección aparte, decidida el 20-12-2026)
 
-Premia aguantar PDFs hostiles: 65 casos y 150 mutaciones, con 45 s y 24 GB de tope. `aguanta` es dar un error limpio o dibujar algo; lo demás es `cierre`, `cuelgue` o `memoria`. **Solo sanitizers, nunca exploits que funcionen.**
+Premia aguantar PDFs hostiles: 74 casos y 150 mutaciones, con 45 s y 24 GB de tope. `aguanta` es dar un error limpio o dibujar algo; lo demás es `cierre`, `cuelgue` o `memoria`. **Solo sanitizers, nunca exploits que funcionen.**
 
 - Los motores que compilamos en C pasan también con ASan y UBSan (`--asan`, binarios de `bin-asan`): un informe del sanitizer cuenta como `cierre` aunque el proceso no muera.
 - Los hallazgos por lector van en `medir/estabilidad_notas.json` (la web los lista en «Fallos encontrados»); el relato, en `HISTORIAL.md` y `LECTORES.md`.

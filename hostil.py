@@ -1019,6 +1019,131 @@ def trailer_miles(n=300000):
     return pdf[:corte] + b"trailer(\n" * n + b"\nstartxref\n999999999999\n%%EOF\n"
 
 
+def ancho_negativo():
+    """Fuente Type0 sin incrustar cuyo /W empieza en el CID -2.000.000.000. Quien solo mira que no pase de 65.535 escribe
+    antes de su tabla de anchos (COBOL PDF 0.4.0, fuentes.cpy). Lo correcto: dibujar el texto con los demás anchos."""
+    o = pagina_simple(b"BT /F1 100 Tf 50 200 Td <00410042> Tj ET", recursos=b"/Font << /F1 5 0 R >>")
+    o[5] = (b"<< /Type /Font /Subtype /Type0 /BaseFont /Arial /Encoding /Identity-H /DescendantFonts [<< /Type /Font "
+            b"/Subtype /CIDFontType2 /BaseFont /Arial /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) "
+            b"/Supplement 0 >> /CIDToGIDMap /Identity /W [-2000000000 [500 600] -5 -1 700] >>] >>")
+    return ensamblar(o, 1)
+
+
+def indexed_hival():
+    """Dos imágenes /Indexed con una paleta de un solo color y un /hival de 2^31 - 1 y de -2^31, y un color suelto en el
+    puesto 2.000.000.000. Quien se fía de /hival lee fuera de la paleta (COBOL PDF 0.4.0, operadores.cpy)."""
+    o = pagina_simple(b"q 250 0 0 500 0 0 cm /A Do Q q 250 0 0 500 250 0 cm /B Do Q /C cs 2000000000 sc 0 0 100 100 re f "
+                      b"-2000000000 sc 100 0 100 100 re f",
+                      recursos=b"/XObject << /A 5 0 R /B 6 0 R >> /ColorSpace << /C [/Indexed /DeviceRGB 2147483647 "
+                               b"<FF0000>] >>")
+    for k, hival in ((5, b"2147483647"), (6, b"-2147483648")):
+        o[k] = flujo(bytes(range(256)), b"/Type /XObject /Subtype /Image /Width 16 /Height 16 /BitsPerComponent 8 "
+                                        b"/ColorSpace [/Indexed /DeviceRGB " + hival + b" <FF0000>] ")
+    return ensamblar(o, 1)
+
+
+def form_doble():
+    """Un Form que se llama dos veces a sí mismo. Quien solo corta por profundidad (24 niveles en COBOL PDF 0.4.0) hace
+    2^24 llamadas; hay que ver que ya se está dibujando."""
+    o = pagina_simple(b"/X Do", recursos=b"/XObject << /X 5 0 R >>")
+    o[5] = flujo(b"/X Do /X Do 0 0 10 10 re f", b"/Type /XObject /Subtype /Form /BBox [0 0 500 500] /Resources << "
+                                                b"/XObject << /X 5 0 R >> >> ")
+    return ensamblar(o, 1)
+
+
+def patron_propio():
+    """Un mosaico que rellena un texto y un rectángulo consigo mismo (recursión: a los 28 niveles, COBOL PDF 0.4.0 ya ha
+    desbordado la pila de llamadas de su compilador)."""
+    o = pagina_simple(b"/Pattern cs /P scn 0 0 500 500 re f", recursos=b"/Pattern << /P 5 0 R >>")
+    o[5] = flujo(b"/Pattern cs /P scn BT /F1 40 Tf 5 5 Td (AB) Tj ET 0 0 20 20 re f",
+                 b"/Type /Pattern /PatternType 1 /PaintType 1 /TilingType 1 /BBox [0 0 50 50] /XStep 50 /YStep 50 "
+                 b"/Resources << /Pattern << /P 5 0 R >> /Font << /F1 6 0 R >> >> ")
+    o[6] = b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"
+    return ensamblar(o, 1)
+
+
+def glifo_compuesto(n=60):
+    """Fuente TrueType con un glifo compuesto de sí mismo sesenta veces. Quien solo corta por profundidad (7 niveles en
+    COBOL PDF 0.4.0, letras.cpy) hace 60^7 pasos."""
+    import conforme
+    ttf, t = conforme.fuente_ttf_caja(), {}
+    for k in range(struct.unpack(">H", ttf[4:6])[0]):
+        nombre, _, pos, largo = struct.unpack(">4sIII", ttf[12 + 16 * k:28 + 16 * k])
+        t[nombre] = ttf[pos:pos + largo]
+    cuantos = struct.unpack(">H", t[b"maxp"][4:6])[0]
+    if t[b"head"][50:52] == b"\0\0":
+        loca = [2 * x for x in struct.unpack(">%dH" % (cuantos + 1), t[b"loca"][:2 * cuantos + 2])]
+    else:
+        loca = struct.unpack(">%dI" % (cuantos + 1), t[b"loca"][:4 * cuantos + 4])
+    glifos = [t[b"glyf"][a:b] for a, b in zip(loca, loca[1:])]
+    glifos[-1] = struct.pack(">hhhhh", -1, -200, -300, 1200, 1200) + b"".join(
+        struct.pack(">HHbb", 0x0002 | (0x20 if k < n - 1 else 0), cuantos - 1, 1, 1) for k in range(n))
+    loca = [0]
+    for g in glifos:
+        loca.append(loca[-1] + len(g))
+    t[b"glyf"], t[b"loca"] = b"".join(glifos), struct.pack(">%dI" % (cuantos + 1), *loca)
+    t[b"head"] = t[b"head"][:50] + b"\0\1" + t[b"head"][52:]
+    prog = conforme._sfnt(t)
+    o = pagina_simple(b"BT /F1 300 Tf 100 100 Td (A) Tj ET", recursos=b"/Font << /F1 5 0 R >>")
+    o[5] = (b"<< /Type /Font /Subtype /TrueType /BaseFont /Caja /FirstChar 65 /LastChar 65 /Widths [1000] /Encoding "
+            b"/WinAnsiEncoding /FontDescriptor 6 0 R >>")
+    o[6] = (b"<< /Type /FontDescriptor /FontName /Caja /Flags 32 /FontBBox [-200 -300 1200 1200] /ItalicAngle 0 /Ascent "
+            b"1200 /Descent -300 /CapHeight 1000 /StemV 80 /FontFile2 7 0 R >>")
+    o[7] = flujo(prog, b"/Length1 %d " % len(prog))
+    return ensamblar(o, 1)
+
+
+def _inflado_85():
+    """Contenido comprimido de más de 4 MiB que se infla unas 85 veces."""
+    r, comp, partes, tam = random.Random(7), zlib.compressobj(9), [], 0
+    while tam < 4300000:
+        partes.append(comp.compress(b" " * 8000 + b" ".join(
+            b"%d.%09d w" % (r.randrange(1, 9), r.randrange(10 ** 9)) for _ in range(12)) + b"\n"))
+        tam += len(partes[-1])
+    return flujo(b"".join(partes) + comp.flush(), b"/Filter /FlateDecode ")
+
+
+def inflado_doble():
+    """PDF válido: como `contenido_inflado`, pero se infla más de 64 veces y el segundo stream también va comprimido.
+    Quien reserva 64 veces lo comprimido escribe el segundo fuera de su memoria (parrocha 0.1.13, content/interp.cpp,
+    `big_content_stream`)."""
+    o = pagina_simple(b"")
+    o[3] = o[3].replace(b"/Contents 4 0 R", b"/Contents [4 0 R 5 0 R]")
+    o[4] = _inflado_85()
+    o[5] = flujo(zlib.compress(b"0 0 1 rg 50 50 400 400 re f\n" * 1000), b"/Filter /FlateDecode ")
+    return ensamblar(o, 1)
+
+
+def recursos_cadena(n=50):
+    """/Resources detrás de 50 referencias encadenadas, y un contenido grande. Quien descomprime en un hilo mientras lee
+    los recursos y se rinde sin esperarlo aborta (parrocha 0.1.13). Lo correcto: dibujar, o un error limpio."""
+    o = pagina_simple(b"")
+    o[3] = o[3].replace(b"/Resources <<  >>", b"/Resources 10 0 R")
+    o[4] = _inflado_85()
+    for k in range(n):
+        o[10 + k] = b"%d 0 R" % (11 + k)
+    o[10 + n] = b"<< >>"
+    return ensamblar(o, 1)
+
+
+def bbox_referencias():
+    """Un Form cuyo /BBox son cuatro referencias, la primera a una lista de 200.000 números. Quien guarda un puntero a la
+    lista mientras carga los objetos lee memoria ya liberada (parrocha 0.1.13, con ASan)."""
+    o = pagina_simple(b"/X Do", recursos=b"/XObject << /X 5 0 R >>")
+    o[5] = flujo(b"0 0 1 rg 0 0 500 500 re f", b"/Type /XObject /Subtype /Form /BBox [6 0 R 7 0 R 8 0 R 9 0 R] ")
+    o[6], o[7], o[8], o[9] = b"[" + b"0 " * 200000 + b"]", b"0", b"500", b"500"
+    return ensamblar(o, 1)
+
+
+def dominio_ancho():
+    """Sombreado axial con una función de tipo 2 cuyo /Domain dice tener 32 entradas en vez de una. Quien se fía de él lee
+    fuera de la pila (parrocha 0.1.13, `PdfFn::eval`, con ASan)."""
+    o = pagina_simple(b"/S sh", recursos=b"/Shading << /S << /ShadingType 2 /ColorSpace /DeviceRGB /Coords [0 0 500 0] "
+                                         b"/Extend [true true] /Function << /FunctionType 2 /Domain [" + b"0 1 " * 32 +
+                                         b"] /C0 [1 0 0] /C1 [0 0 1] /N 1 >> >> >>")
+    return ensamblar(o, 1)
+
+
 CASOS = {
     "arbol_ciclo":        ("estructura",   "El árbol de páginas se contiene a sí mismo (ciclo en /Kids).", arbol_ciclo),
     "arbol_hondo":        ("estructura",   "Árbol de páginas degenerado de 50.000 niveles (desborde de pila).", arbol_hondo),
@@ -1085,6 +1210,15 @@ CASOS = {
     "arbol_ciclo_ancho":  ("estructura",   "Árbol de páginas en ciclo con una xref de 4.294 millones de objetos (ciclo cortado por el tamaño de la xref; H1st0ry PDF).", arbol_ciclo_ancho),
     "capas_ciclo":        ("estructura",   "Expresión de visibilidad de una capa que se contiene ocho veces a sí misma (8^16 evaluaciones; H1st0ry PDF).", capas_ciclo),
     "trailer_miles":      ("estructura",   "Fichero sin xref con 300.000 `trailer(` sin cerrar (reconstrucción cuadrática; H1st0ry PDF).", trailer_miles),
+    "ancho_negativo": ("fuente", "Fuente Type0 cuyo /W empieza en un CID negativo (escritura antes de la tabla; COBOL PDF).", ancho_negativo),
+    "indexed_hival": ("imagen", "Imágenes /Indexed con un /hival de 2^31 - 1 y de -2^31 (lectura fuera de la paleta; COBOL PDF).", indexed_hival),
+    "form_doble": ("interprete", "Un Form que se llama dos veces a sí mismo (2^24 llamadas; COBOL PDF).", form_doble),
+    "patron_propio": ("interprete", "Un mosaico que rellena un texto consigo mismo (recursión; COBOL PDF).", patron_propio),
+    "glifo_compuesto": ("fuente", "Fuente TrueType con un glifo compuesto de sí mismo 60 veces (60^7 pasos; COBOL PDF).", glifo_compuesto),
+    "inflado_doble": ("descompresion", "/Contents de dos streams comprimidos, el primero de los cuales se infla 85 veces (escritura fuera del búfer; parrocha).", inflado_doble),
+    "recursos_cadena": ("estructura", "/Resources detrás de 50 referencias encadenadas, con un contenido grande (hilo sin esperar; parrocha).", recursos_cadena),
+    "bbox_referencias": ("interprete", "Un Form cuyo /BBox son referencias, la primera a una lista enorme (lectura de memoria liberada; parrocha).", bbox_referencias),
+    "dominio_ancho": ("interprete", "Sombreado con una función cuyo /Domain dice tener 32 entradas (lectura fuera de la pila; parrocha).", dominio_ancho),
 }
 
 

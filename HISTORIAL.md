@@ -352,3 +352,12 @@ Nacidos de revisar los PRs n.º 69 a 73: `predictor_colores` (ZigZagPdf: el pred
 - **Los que más tiran**: `trailer_miles` (300.000 `trailer(` sin cerrar; cuelga a 12, Poppler y Xpdf incluidos), `capas_ciclo` (una expresión de visibilidad que se contiene a sí misma; 11, entre ellos PDFium, pdf.js, Poppler y Xpdf) y `guion_absurdo` (10; entre ellos Poppler, Ghostscript y SumatraPDF). Los otros cuatro solo tiran a uno o dos cada uno.
 - **De los cinco lectores revisados**, Teseo y Solstice aguantan los 65; ZigZagPdf, 63; BoquitaPDF, 62, y H1st0ry PDF, 60.
 - **Probados y descartados**: contenidos repetidos, un grafo de funciones, guiones fuera de la página, millones de caracteres, JBIG2 enormes, JPEG de dos componentes, miles de sombreados y un `/Encrypt` dentro de un object stream.
+
+## Nueve casos hostiles más (24-12-2026)
+
+Nacidos de revisar los PRs n.º 74 (COBOL PDF 0.4.0: `ancho_negativo`, `indexed_hival`, `form_doble`, `patron_propio` y `glifo_compuesto`) y n.º 75 (parrocha 0.1.13: `inflado_doble`, `recursos_cadena`, `bbox_referencias` y `dominio_ancho`). Son ya 74. MuPDF, Poppler, Ghostscript y Xpdf aguantan los nueve.
+
+- **Los que más tiran** son las tres recursiones que se repiten: quien solo corta por profundidad hace un número exponencial de pasos. `patron_propio` (un mosaico que se rellena consigo mismo) tira a 10, PDFium incluido; `form_doble` (un Form que se llama dos veces), a 7, también con PDFium, y `glifo_compuesto`, a 6.
+- **Los cuatro de parrocha** son errores de memoria de su código: solo cae ella, menos en `dominio_ancho`, donde también Anacleto lee fuera de la pila. Este y `bbox_referencias` solo se ven con ASan.
+- **`inflado_doble` y `contenido_inflado` no son lo mismo**: el segundo ya apuntaba a la misma función de parrocha, pero se infla 70 veces y su segundo stream va sin comprimir; la 0.1.13 lo aguanta y con 85 veces no.
+- **Probados y descartados**: ocho niveles de funciones cosidas con el mismo hijo cien veces (100^8: agotan también a PDFium, Poppler y Ghostscript), doce niveles de Forms con diez llamadas cada uno (cuelgan a MuPDF), mosaicos anidados. Tampoco han entrado un `/Count` falso, una cosida vacía, un DeviceN muy ancho, eexec con blancos, teselas de JPEG 2000, barridos de JPEG ni subrutinas Type1 negativas.
