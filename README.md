@@ -206,9 +206,9 @@ python3 medir/interactividad.py tabla         # resumen en texto
 
 ## Páginas corrientes
 
-Un motor puede bordar los monstruos y no saber pintar un triángulo: basta con hacerle un dibujante a medida a cada uno. Así que hay un examen con todo lo contrario, páginas pequeñas y sin malicia. `corrientes.py` escribe 144, cada una con tres de los veintiún elementos que lleva cualquier documento (formas, trazos, guiones, texto, degradados, imágenes, transparencia, máscaras, recortes, forms, mosaicos, tablas, tramas finas, líneas de puntos, escaneos grandes...), colocados al azar y distintos en cada ronda. Y como las escribe a partir de una escena, sabe también cómo tienen que salir: calcula la respuesta con numpy, sin ningún motor.
+Un motor puede bordar los monstruos y no saber pintar un triángulo: basta con hacerle un dibujante a medida a cada uno. Así que hay un examen con todo lo contrario, páginas pequeñas y sin malicia. `corrientes.py` escribe 200, cada una con tres de los veintiocho elementos que lleva cualquier documento (formas, trazos, guiones, texto, degradados, imágenes, transparencia, máscaras, recortes, forms, mosaicos, tablas, tramas finas, líneas de puntos, escaneos grandes, mallas, curvas de miles de puntos...), colocados al azar y distintos en cada ronda. Y como las escribe a partir de una escena, sabe también cómo tienen que salir: calcula la respuesta con numpy, sin ningún motor.
 
-Se compara la página entera, en bloques de 8×8 píxeles, y está bien si no se ven distintos más del 2,5 % (4,5 % con mosaicos o tramas). El suavizado de los bordes cabe de sobra; que falte un elemento, no, porque cada página se sortea hasta que se nota. La velocidad no cuenta.
+Se compara la página entera, en bloques de 8×8 píxeles, y está bien si no se ven distintos más del 2,5 % (4,5 % con mosaicos, tramas o celdas). El suavizado de los bordes cabe de sobra; que falte un elemento, no, porque cada página se sortea hasta que se nota. La velocidad no cuenta.
 
 ```sh
 python3 corrientes.py                         # el corpus y sus respuestas, en ./out/corrientes (--semilla N)

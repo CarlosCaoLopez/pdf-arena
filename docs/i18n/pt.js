@@ -225,6 +225,13 @@
       fusion: "forms com fusão",
       funcion: "funções",
       escaneo: "digitalizações grandes",
+      celda: "células complicadas",
+      plano: "plantas e mapas",
+      malla: "malhas",
+      tramo: "trechos de degradê",
+      lista: "listas de cores",
+      estado: "estado gráfico",
+      escala: "escalas e furos",
     },
 
     // PDFs reales
@@ -632,6 +639,13 @@
       fusion: "Forms longos com modos de fusão lá dentro.",
       funcion: "Sombreados de função com contas inteiras e domínio recortado.",
       escaneo: "Digitalizações de mais de 64 megapíxeis.",
+      celda: "Mosaicos de célula complicada: com furos, com cem motivos ou que invadem a vizinha.",
+      plano: "Linhas de planta e de mapa: listas longas de tracejado, pontos soltos e curvas de milhares de pontos.",
+      malla: "Malhas de triângulos coloridos, metade delas recortadas.",
+      tramo: "Degradês que usam só um trecho da sua função.",
+      lista: "Sombreados de função que escolhem a cor de uma lista.",
+      estado: "Fonte, linhas e alfa definidos por um estado gráfico, e espaços que não pintam nada.",
+      escala: "Coordenadas minúsculas, traços mais largos que a figura e furos vistos através de um recorte.",
     },
 
     subpruebas: {

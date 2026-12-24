@@ -225,6 +225,13 @@
       fusion: "blended forms",
       funcion: "functions",
       escaneo: "large scans",
+      celda: "tricky tiles",
+      plano: "plans and maps",
+      malla: "meshes",
+      tramo: "partial gradients",
+      lista: "color lists",
+      estado: "graphics state",
+      escala: "scales and holes",
     },
 
     // PDFs reales
@@ -632,6 +639,13 @@
       fusion: "Long Forms with blend modes inside.",
       funcion: "Function shadings with integer arithmetic and a clipped domain.",
       escaneo: "Scans of more than 64 megapixels.",
+      celda: "Tiling patterns with tricky cells: with holes, with a hundred motifs, or spilling into the next one.",
+      plano: "Plan and map lines: long dash lists, loose dots and curves with thousands of points.",
+      malla: "Meshes of colored triangles, half of them clipped.",
+      tramo: "Gradients that use only part of their function.",
+      lista: "Function shadings that pick each color from a list.",
+      estado: "Font, lines and alpha set through a graphics state, and spaces that paint nothing.",
+      escala: "Tiny coordinates, strokes wider than their shape and holes seen through a clip.",
     },
 
     subpruebas: {

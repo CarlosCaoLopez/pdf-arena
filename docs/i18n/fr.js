@@ -225,6 +225,13 @@
       fusion: "forms fusionnés",
       funcion: "fonctions",
       escaneo: "grands scans",
+      celda: "cellules compliquées",
+      plano: "plans et cartes",
+      malla: "maillages",
+      tramo: "portions de dégradé",
+      lista: "listes de couleurs",
+      estado: "état graphique",
+      escala: "échelles et trous",
     },
 
     // PDFs reales
@@ -632,6 +639,13 @@
       fusion: "Forms longs avec des modes de fusion à l'intérieur.",
       funcion: "Dégradés de fonction avec calculs entiers et domaine réduit.",
       escaneo: "Scans de plus de 64 mégapixels.",
+      celda: "Motifs à cellule compliquée : avec des trous, avec cent dessins, ou qui débordent sur la voisine.",
+      plano: "Lignes de plan et de carte : longues listes de tirets, points isolés et courbes de milliers de points.",
+      malla: "Maillages de triangles colorés, la moitié découpés.",
+      tramo: "Dégradés qui n'utilisent qu'une portion de leur fonction.",
+      lista: "Ombrages de fonction qui choisissent la couleur dans une liste.",
+      estado: "Police, lignes et alpha fixés par un état graphique, et des espaces qui ne peignent rien.",
+      escala: "Coordonnées minuscules, traits plus larges que leur figure et trous vus à travers une découpe.",
     },
 
     subpruebas: {

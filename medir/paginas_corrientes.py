@@ -7,7 +7,7 @@ Es la prueba que un lector no puede pasar sin saber dibujar: los monstruos pregu
 por un color liso. Aquí, quien pinta el rectángulo que envuelve un triángulo suspende.
 
 Cada página se reduce a la media de sus bloques de 8x8 píxeles y se cuentan los que se ven distintos (más de 32 niveles en
-algún canal). Está `bien` si no pasan de su `umbral` (2,5 %; 4,5 % con mosaicos o tramas): sobra para los bordes, y no llega para
+algún canal). Está `bien` si no pasan de su `umbral` (2,5 %; 4,5 % con mosaicos, tramas o celdas): sobra para los bordes, y no llega para
 perder un elemento, porque corrientes.py sortea cada página hasta que cualquiera que falte cambia bastante más.
 
   python3 corrientes.py [--semilla N]              # el corpus, en out/corrientes
@@ -40,12 +40,13 @@ DOCS = os.path.join(RAIZ, "docs")
 RESULTADOS = os.path.join(MEDIR, "paginas_corrientes.jsonl")
 LIMITE = 30             # segundos por página: son diminutas, sobra
 A_LA_VEZ = 4            # el tiempo no se mide
-MUESTRA = 8             # páginas que se enseñan en la web
+MUESTRA = 14            # páginas que se enseñan en la web
+POR_FILA = 7
 MINI = 240              # y su lado, en píxeles
 
 
 def muestra():
-    """Las páginas que se enseñan: en cada paso, la que lleva más tipos de los que aún faltan. Salen los 21."""
+    """Las páginas que se enseñan: en cada paso, la que lleva más tipos de los que aún faltan. Salen los 28."""
     faltan, sale, plan = set(corrientes.TIPOS), [], corrientes.plan()
     while len(sale) < MUESTRA:
         i = max((i for i in range(len(plan)) if i not in sale), key=lambda i: (len(faltan & set(plan[i][0])), i))
@@ -75,14 +76,14 @@ def dibujar(lector, i, umbral, corpus):
 
 
 def tira(imgs, ruta):
-    """Las páginas de muestra en una sola imagen, en fila. Lo que no se dibujó queda en gris."""
+    """Las páginas de muestra en una sola imagen, en filas. Lo que no se dibujó queda en gris."""
     from PIL import Image
-    im = Image.new("RGB", (len(imgs) * (MINI + 8) - 8, MINI), (128, 128, 128))
+    im = Image.new("RGB", (POR_FILA * (MINI + 8) - 8, -(-len(imgs) // POR_FILA) * (MINI + 8) - 8), (128, 128, 128))
     for k, a in enumerate(imgs):
         if a is not None:
             m = Image.fromarray(a)
             m.thumbnail((MINI, MINI), Image.LANCZOS)
-            im.paste(m, (k * (MINI + 8) + (MINI - m.width) // 2, (MINI - m.height) // 2))
+            im.paste(m, (k % POR_FILA * (MINI + 8) + (MINI - m.width) // 2, k // POR_FILA * (MINI + 8) + (MINI - m.height) // 2))
     os.makedirs(os.path.dirname(ruta), exist_ok=True)
     im.save(ruta, quality=80)
 

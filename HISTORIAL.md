@@ -298,6 +298,21 @@ Solstice 0.2.1 (PR n.º 64) sacaba 96 de 96 y fallaba nueve de diez PDFs sencill
 - **Contraste**: de seis a ocho semillas por tipo. MuPDF, PDFium, Xpdf, Ghostscript, pdf.js y KriptaPDF, todas bien; Poppler, el grosor y dos páginas sueltas; PDFKit, solo sus máscaras de luminosidad de siempre.
 - **Medición** (semilla 298685910): 16 de 35 lectores dan las 144. Solstice, 110; PDFinitivo, 120; Centollo 1.3.0, 111 (sus diez fallos en las páginas nuevas son errores limpios); LaminaPDF y goPDF, 125, con las mismas 19 páginas porque ninguno recorta con texto; Cota PDF y ONLYOFFICE, 0 de 8 en `funcion`: pierden los escalones.
 
+### Cincuenta y seis páginas más (24-12-2026)
+
+BoquitaPDF 3.2.0, Darkline 1.5.11 y Fiuu-Boom 0.1.0 (PRs n.º 66, 67 y 68) daban las 144 y fallaban unos cuantos PDFs sencillos escritos a mano. Se añadieron siete tipos en 56 páginas; las 144 primeras no cambian (byte a byte, con la misma semilla).
+
+- **Los siete**, con sus variantes: `celda` (mosaicos con agujero, con cien motivos en un path, con la `/BBox` mayor que el paso o menor que su dibujo), `plano` (de 18 a 24 guiones, varios subpaths con la fase desde cero y uno larguísimo fuera de la página, líneas de las que solo se ve el primer punto, curva de 70.000 puntos), `malla` (tipos 4 y 5; la mitad, con `/BBox`), `tramo` (degradados con `/Domain`, o con una función definida más allá del 1), `lista` (tipo 4 con `index` y `roll` variables, o con una fila de `if`), `estado` (`/Font` y las líneas en un ExtGState, `/CA` que se reinicia dentro de un grupo, espacios diminutos) y `escala` (paralelogramo con coordenadas diminutas y una `cm` enorme, bisel más ancho que la figura, estrella par-impar a través de un recorte, guiones de milésimas con remate cuadrado).
+- **Ahora se exige que se note el fallo, no solo la falta del elemento.** Con la regla de antes, un agujero que falta en un mosaico cambiaba un 3,6 % de los bloques y se perdonaba un 4,5 %. `_pagina(..., mal=True)` dibuja la respuesta de quien cae en la trampa de la variante, y la página se vuelve a sortear hasta que también esa se aleja.
+- **Lo que quedó fuera**, porque los maduros no se ponen de acuerdo o no es corriente: grupos knockout y no aislados (los pregunta Conformidad), `bitshift` y `not` con enteros negativos (PDFium con PDFKit o Xpdf los fallan), celdas de menos de un píxel, Multiply dentro de una celda, `/BM` como lista, un degradado axial de longitud cero y más de 511 `q`.
+- **Lo que discutían los maduros**, y cómo quedó:
+  - Con la `/BBox` de una malla girada, MuPDF, PDFium y PDFKit recortan con la caja recta que la envuelve; con la de una celda girada, MuPDF también. Lo que recorta va sin girar.
+  - PDFKit calcula mal `eq` en las funciones de tipo 4: se compara con `gt`.
+  - pdf.js pasa de 30 s con casi medio millón de guiones: hay unos 340.000.
+  - Cuentan como fallo suyo, porque la norma lo dice: PDFium y Xpdf no hacen caso de `/Font` en un ExtGState (tabla 58); pdf.js mantiene el `/CA` dentro de un grupo sin `/I` pintado con `/ca 1` (§11.6.6); Xpdf ignora los guiones que pasan de veinte; PDFKit y KriptaPDF, la `/BBox` de una malla; PDFium deja un hueco en los biseles muy anchos.
+- `conforme.lzw_encode` no vaciaba su acumulador y tardaba 33 s con un megabyte; corregido, da lo mismo byte a byte.
+- **Medición** (semilla 268360979): siete de 37 lectores dan las 200 (MuPDF y tres hechos con él, Ghostscript, Quijote y Teseo). BoquitaPDF, 187; Fiuu-Boom, 185; Darkline, 197; parrocha, 192; ZigZagPdf, 190; Centollo, 198 (se le acaba el presupuesto en las curvas de 70.000 puntos). En la clasificación, BoquitaPDF pasa del 2.º al 4.º (94 %) y Fiuu-Boom del 3.º al 7.º (92 %); Legio sube al 2.º y Centollo al 3.º.
+
 ### El ruido que contaba como «ok» (24-12-2026)
 
 Corchete (PR n.º 56) no sabe leer el infinito: devuelve ruido, con las medidas de una carta vertical. Contaba como «ok» y le daba 3 de las 16: el infinito no tiene testigo ni N/A por distancia (hay políticas legítimas que quedan lejos), y al no coincidir las medidas con las de la respuesta, la diferencia salía vacía. Ahora un dibujo que no tiene las medidas de la página, con un píxel de margen, es N/A (`otras_medidas`, en `arena.py`). Vueltos a juzgar los 35 lectores anteriores: no cambia ninguno.

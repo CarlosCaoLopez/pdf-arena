@@ -217,6 +217,7 @@ def lzw_encode(data):
         while cnt >= 8:
             cnt -= 8
             out.append((buf >> cnt) & 0xFF)
+        buf &= (1 << cnt) - 1
 
     CLEAR, EOD = 256, 257
     tabla = {bytes([i]): i for i in range(256)}

@@ -225,6 +225,13 @@
       fusion: "form con fusione",
       funcion: "funzioni",
       escaneo: "scansioni grandi",
+      celda: "celle complicate",
+      plano: "planimetrie e mappe",
+      malla: "mesh",
+      tramo: "tratti di sfumatura",
+      lista: "liste di colori",
+      estado: "stato grafico",
+      escala: "scale e buchi",
     },
 
     // PDFs reales
@@ -632,6 +639,13 @@
       fusion: "Form lunghi con modi di fusione all'interno.",
       funcion: "Sfumature di funzione con calcoli interi e dominio ridotto.",
       escaneo: "Scansioni di oltre 64 megapixel.",
+      celda: "Motivi con cella complicata: con buchi, con cento disegni o che sconfinano nella vicina.",
+      plano: "Linee da planimetria e da mappa: lunghe liste di tratteggi, punti isolati e curve di migliaia di punti.",
+      malla: "Mesh di triangoli colorati, metà delle quali ritagliate.",
+      tramo: "Sfumature che usano solo un tratto della loro funzione.",
+      lista: "Ombreggiature di funzione che scelgono il colore da una lista.",
+      estado: "Font, linee e alfa impostati con uno stato grafico, e spazi che non dipingono nulla.",
+      escala: "Coordinate minuscole, tratti più larghi della figura e buchi visti attraverso un ritaglio.",
     },
 
     subpruebas: {

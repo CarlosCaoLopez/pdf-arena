@@ -225,6 +225,13 @@
       fusion: "gemischte Forms",
       funcion: "Funktionen",
       escaneo: "große Scans",
+      celda: "knifflige Kacheln",
+      plano: "Pläne und Karten",
+      malla: "Gitternetze",
+      tramo: "Teilverläufe",
+      lista: "Farblisten",
+      estado: "Grafikzustand",
+      escala: "Maßstäbe und Löcher",
     },
 
     // PDFs reales
@@ -632,6 +639,13 @@
       fusion: "Lange Forms mit Mischmodi im Inneren.",
       funcion: "Funktionsverläufe mit Ganzzahlrechnung und verkleinertem Definitionsbereich.",
       escaneo: "Scans mit mehr als 64 Megapixeln.",
+      celda: "Kachelmuster mit kniffligen Zellen: mit Löchern, mit hundert Motiven oder in die Nachbarzelle ragend.",
+      plano: "Linien aus Plänen und Karten: lange Strichlisten, einzelne Punkte und Kurven mit Tausenden Punkten.",
+      malla: "Netze aus farbigen Dreiecken, die Hälfte davon beschnitten.",
+      tramo: "Verläufe, die nur einen Teil ihrer Funktion nutzen.",
+      lista: "Funktionsschattierungen, die jede Farbe aus einer Liste wählen.",
+      estado: "Schrift, Linien und Alpha über einen Grafikzustand gesetzt, und Leerzeichen, die nichts malen.",
+      escala: "Winzige Koordinaten, Striche breiter als ihre Figur und Löcher, durch einen Beschnitt gesehen.",
     },
 
     subpruebas: {

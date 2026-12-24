@@ -192,11 +192,11 @@ El protocolo dibuja la página entera a una escala fija por proceso, así que no
 
 ## Páginas corrientes (séptimo eje, 23-12-2026)
 
-Nace de Thorpedf, que dibuja bien 11 monstruos y 55 features sin saber pintar un triángulo: tiene un dibujante por monstruo. `corrientes.py` escribe 144 páginas de 488 a 512 px con tres de 21 elementos (`TIPOS`) y un envoltorio (`ENVOLTORIOS`), y calcula su respuesta con numpy.
+Nace de Thorpedf, que dibuja bien 11 monstruos y 55 features sin saber pintar un triángulo: tiene un dibujante por monstruo. `corrientes.py` escribe 200 páginas de 488 a 512 px con tres de 28 elementos (`TIPOS`) y un envoltorio (`ENVOLTORIOS`), y calcula su respuesta con numpy.
 
 - **El reparto es fijo (`plan`)**: con cualquier semilla hay las mismas páginas de cada tipo. La semilla cambia formas, colores, sitio, palabras y escritura.
-- **Las 96 primeras páginas** llevan los 15 tipos de siempre; las 48 siguientes (24-12-2026, por las rutas rápidas de Solstice), uno nuevo cada una. La variante de un tipo nuevo se elige con `self.vez`, no con `self.i`: se repiten cada seis páginas.
-- **Cada elemento se tiene que notar**: la página se sortea hasta que, si falta uno cualquiera, cambia al menos 2 puntos más de lo que se perdona (`umbral`: 2,5 % de los bloques, 4,5 % con mosaicos o tramas).
+- **Las 96 primeras páginas** llevan los 15 tipos de siempre; las 48 siguientes (24-12-2026, por las rutas rápidas de Solstice), uno de seis nuevos cada una; las 56 últimas (24-12-2026, por BoquitaPDF, Darkline y Fiuu-Boom), uno de otros siete. La variante de un tipo nuevo se elige con `self.vez`, no con `self.i`: se repiten cada seis o siete páginas.
+- **Cada elemento se tiene que notar**: la página se sortea hasta que, si falta uno cualquiera, cambia al menos 2 puntos más de lo que se perdona (`umbral`: 2,5 % de los bloques, 4,5 % con mosaicos, tramas o celdas). En las 56 últimas se tiene que notar también el fallo típico de su variante (`self.mal` dibuja la respuesta de quien cae en él): al añadir una variante, darle la suya.
 - **La respuesta tiene que cuadrar con los maduros** (MuPDF, PDFium, Poppler, Xpdf, pdf.js y Ghostscript). Al tocar un elemento, repetirlo con varias semillas. Lo que se evita, y por qué, en `HISTORIAL.md`.
 - La velocidad no cuenta, así que se puede medir con el Mac ocupado.
 - Para repetir: `python3 corrientes.py --semilla N`, `python3 medir/paginas_corrientes.py medir` y `web`.

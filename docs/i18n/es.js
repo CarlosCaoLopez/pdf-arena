@@ -227,6 +227,13 @@
       fusion: "forms con fusión",
       funcion: "funciones",
       escaneo: "escaneos grandes",
+      celda: "celdas complicadas",
+      plano: "planos y mapas",
+      malla: "mallas",
+      tramo: "tramos de degradado",
+      lista: "listas de colores",
+      estado: "estado gráfico",
+      escala: "escalas y huecos",
     },
 
     // PDFs reales
