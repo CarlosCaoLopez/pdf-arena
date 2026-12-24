@@ -8121,17 +8121,6 @@
 619
 ]
 },
-"perf_transparency_groups": {
-"jueces": [
-"pdfium",
-"poppler",
-"pdfkit"
-],
-"px": [
-800,
-618
-]
-},
 "perf_transparency_soft_masks": {
 "jueces": [
 "mupdf",
@@ -8980,5 +8969,5 @@
 ]
 }
 },
-"total": 999
+"total": 998
 }

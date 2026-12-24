@@ -361,3 +361,7 @@ Nacidos de revisar los PRs n.º 74 (COBOL PDF 0.4.0: `ancho_negativo`, `indexed_
 - **Los cuatro de parrocha** son errores de memoria de su código: solo cae ella, menos en `dominio_ancho`, donde también Anacleto lee fuera de la pila. Este y `bbox_referencias` solo se ven con ASan.
 - **`inflado_doble` y `contenido_inflado` no son lo mismo**: el segundo ya apuntaba a la misma función de parrocha, pero se infla 70 veces y su segundo stream va sin comprimir; la 0.1.13 lo aguanta y con 85 veces no.
 - **Probados y descartados**: ocho niveles de funciones cosidas con el mismo hijo cien veces (100^8: agotan también a PDFium, Poppler y Ghostscript), doce niveles de Forms con diez llamadas cada uno (cuelgan a MuPDF), mosaicos anidados. Tampoco han entrado un `/Count` falso, una cosida vacía, un DeviceN muy ancho, eexec con blancos, teselas de JPEG 2000, barridos de JPEG ni subrutinas Type1 negativas.
+
+## Una página menos en PDFs reales (24-12-2026, PR n.º 78, de Nsttt)
+
+`perf_transparency_groups` lleva grupos knockout (`/K true`) y la juzgaban PDFium, Poppler y PDFKit, que no los hacen: sin esa marca la dibujan idéntica byte a byte. MuPDF, Ghostscript, Xpdf y Teseo sí la respetan y coinciden entre sí, y por eso la suspendían 19 de los 39 lectores. Entra en `EXCLUIDOS` con las `knockout*` y quedan 815. Lo propuso el autor de Sangría, que avisó de que era la única que fallaba; se comprobó aparte con nueve lectores. Los resultados guardados se corrigieron quitándoles esa página, y volver a medir Solstice y Teseo dio lo mismo.
