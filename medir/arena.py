@@ -92,7 +92,7 @@ DARKLINE_COMMIT = '3360cfbe61c7937c3c0ff44a260b689c84911cb3'
 # Centollo PDF incluye su propio adaptador de la arena.
 CENTOLLO_COMMIT = '1e6718372807dd08475c462927cb569b37f0c6d1'
 # Commit de Teseo que se compila (ver compilar); su binario `teseo` ya es el adaptador.
-TESEO_COMMIT = 'fcff923b901d208f83e981a389638a7a22225b33'
+TESEO_COMMIT = '3e96b466704d2cec63f74f3c5300fd9dcfbc329b'
 # Etiqueta de tinta que se compila (ver compilar).
 TINTA_TAG = 'v0.4.0'
 # Etiqueta de goPDF que se compila (ver compilar), commit e27490a.
@@ -105,12 +105,14 @@ READER_CORE_TAG = 'v0.3.0'
 COTAPDF_TAG = 'v0.1.9'
 # Commit de Corchete que se clona y compila (ver compilar).
 CORCHETE_COMMIT = 'a766b3f8c144b0cec4ab48e750609d82c385396e'
-# Etiqueta de Solstice que se compila (ver compilar), commit f0106e6.
-SOLSTICE_TAG = 'v0.2.1'
+# Etiqueta de Solstice que se compila (ver compilar), commit ff83f30.
+SOLSTICE_TAG = 'v0.2.3'
 # Commit de Colibrí 1.2.2 que se compila (ver compilar); su binario `colibri-arena` ya es el adaptador.
 COLIBRI_COMMIT = '5025e3df3e21958245e183e1decd42b0b361fd6507b7a60a523b06ce68a6de10'
 # Etiqueta de Fiuu-Boom que se compila (ver compilar).
 FIUUBOOM_TAG = 'v0.1.0'
+# Etiqueta de H1st0ry PDF que se compila (ver compilar), commit 58f59ee; su binario `h1st0ry` ya es el adaptador.
+H1ST0RY_TAG = 'v0.1.1'
 # Etiqueta de COBOL PDF que se compila (ver compilar); su binario `cobolpdf` ya es el adaptador.
 COBOLPDF_TAG = 'v0.4.0'
 
@@ -433,6 +435,14 @@ def compilar(_args):
             '--git', 'https://github.com/cavearr/solstice-pdf.git', '--tag', SOLSTICE_TAG,
             '--locked', '--force', '--root', dir_solstice, '--bin', 'solstice', 'solstice-pdf']) + ' && ' +
             shlex.join(['cp', os.path.join(dir_solstice, 'bin', 'solstice'), os.path.join(BIN, 'solstice')])]))
+        # H1st0ry PDF: motor propio en Rust sin dependencias; su binario `h1st0ry` ya es el adaptador.
+        dir_h1st0ry = os.path.join(LECT, 'h1st0ry')
+        trabajos.append(('h1st0ry', ['sh', '-c', shlex.join([
+            'env', f'CARGO_HOME={os.path.join(LECT, "rust", "cargo")}',
+            f'RUSTC={os.path.join(os.path.dirname(cargo), "rustc")}', cargo, 'install',
+            '--git', 'https://github.com/felipe9962/h1st0ry-pdf.git', '--tag', H1ST0RY_TAG,
+            '--locked', '--force', '--root', dir_h1st0ry, '--bin', 'h1st0ry', 'h1st0ry']) + ' && ' +
+            shlex.join(['cp', os.path.join(dir_h1st0ry, 'bin', 'h1st0ry'), os.path.join(BIN, 'h1st0ry')])]))
         # Colibrí: motor propio en Rust sin dependencias. Se clona con git y no con `cargo install --git` porque su
         # repositorio usa SHA-256, que el git interno de Cargo no lee (hace falta git 2.29 o posterior).
         dir_colibri = os.path.join(LECT, 'colibri')
@@ -555,8 +565,20 @@ def contexto(cmd=None):
 _HUELLAS = {}
 
 
+def sin_proteger():
+    """Las carpetas de trabajo que Spotlight indexaría. macOS solo se salta las que acaban en `.noindex`, así que cada una
+    tiene que ser un enlace a otra con ese nombre."""
+    if sys.platform != 'darwin':
+        return []
+    carpetas = [os.path.join(RAIZ, d) for d in ('out', 'lectores', 'lectores-asan')] + [os.path.join(MEDIR, 'node_modules')]
+    return [os.path.relpath(c, RAIZ) for c in carpetas if os.path.isdir(c) and not os.path.realpath(c).endswith('.noindex')]
+
+
 def avisar_carga():
-    """Antes de empezar a medir: avisa si la máquina ya está ocupada con otra cosa."""
+    """Antes de empezar a medir: avisa si la máquina ya está ocupada con otra cosa, o si lo va a estar por Spotlight."""
+    for c in sin_proteger():
+        print(f'OJO: Spotlight indexa {c}/ y puede cargar la máquina mientras se mide. Para que no la toque: '
+              f'mv {c} {c}.noindex && ln -s {os.path.basename(c)}.noindex {c}', file=sys.stderr, flush=True)
     carga = os.getloadavg()[0]
     if carga > CARGA_ALTA * os.cpu_count():
         print(f'OJO: la máquina está cargada (media de {carga:.1f} con {os.cpu_count()} núcleos): los tiempos no van a '
@@ -882,7 +904,7 @@ TEXTO_LECTORES = """\
 - **[Galgo](https://github.com/s-counago/galgo)**: motor propio en Rust, sin MuPDF ni PDFium y sin dependencias, que Cargo descarga y compila desde su repositorio, en la versión fijada en `medir/arena.py`. Descomprime cada flujo Deflate con todos los núcleos a la vez y dibuja por área cubierta, también con todos los núcleos.
 - **[Centollo PDF](https://github.com/kudedev/centollo-pdf)** 1.4.1 es un motor en Rust (Apache-2.0) con analizador, intérprete y rasterizador propios. En la arena se mide con el perfil predeterminado de CPU, con hasta 32 hilos. Dibuja por franjas, evalúa con SIMD las funciones de tipo 4 compatibles y reduce las imágenes RGB grandes mientras las descomprime. Usa scan-inflate (Apache-2.0) y zlib-rs (Zlib) para Flate, códecs de Hayro (MIT o Apache-2.0) para CCITT, JBIG2 y JPEG 2000, y Chrom Serif (BSD de tres cláusulas) para sustituir Times-Roman cuando no está incrustada. Cargo compila su adaptador `centollo-arena` desde el commit fijado en `medir/arena.py`.
 - **[Tinta](https://github.com/ivanheral/tinta)**: visor minimalista en Rust + egui, un solo ejecutable estático. Desde la v0.3.0 trae un motor propio (el crate `tinta-engine`, un rasterizador de cobertura en Rust puro) además de MuPDF: el motor dibuja primero y ya resuelve sombreados (hasta la malla type-5), imágenes, mezclas, transparencia y XObjects; lo que no sabe pintar (texto, imágenes en línea, filtros exóticos) recae en MuPDF, y en documentos de más de 10.000 páginas va solo el motor, porque el recorrido recursivo de páginas de MuPDF se desborda. Desde la v0.3.1 su motor dibuja en paralelo por bandas de filas. Cargo lo descarga y compila desde su repositorio, en la versión fijada en `medir/arena.py`; su binario trae el modo arena integrado (`tinta --arena`), sin adaptador aparte.
-- **[Teseo](https://github.com/aintoniodev/teseo)** (de [@aintonio_dev](https://x.com/aintonio_dev)): motor propio en Rust (MIT), sin MuPDF ni PDFium y sin dependencias, que Cargo descarga y compila desde su repositorio, en el commit fijado en `medir/arena.py`; su binario `teseo` ya es el adaptador. Dibuja con todos los núcleos y, en macOS, reparte las rondas modulares de las funciones tipo 4 entre la CPU y la GPU (Metal, el del sistema); sin GPU, todo en la CPU, con el mismo dibujo.
+- **[Teseo](https://github.com/aintoniodev/teseo)** (de [@aintonio_dev](https://x.com/aintonio_dev)): motor propio en Rust, código público (licencia MITNC-1.0: los permisos de la MIT para todos menos Anthropic y sus filiales), sin MuPDF ni PDFium y sin dependencias, que Cargo descarga y compila desde su repositorio, en el commit fijado en `medir/arena.py`; su binario `teseo` ya es el adaptador. Dibuja con todos los núcleos y, en macOS, reparte las rondas modulares de las funciones tipo 4 entre la CPU y la GPU (Metal, el del sistema); sin GPU, todo en la CPU, con el mismo dibujo.
 - **[goPDF](https://github.com/antooro/goPDF)**: motor propio en Go puro, sin cgo, sin MuPDF ni PDFium, con su propio analizador, Deflate y rasterizador por área cubierta (la única dependencia es `golang.org/x/image`, de los autores de Go, para leer fuentes). Se clona en la etiqueta fijada en `medir/arena.py` y se compila con `go build`; su orden `gopdf` ya es el adaptador. Descomprime los flujos Deflate grandes con todos los núcleos, dibuja por franjas con todos los núcleos y compila a código ARM64 las funciones PostScript (tipo 4) que se evalúan por píxel.
 - **[ZigZagPdf](https://github.com/Somaliadreams/ZigZagPdf)** (AGPL-3.0): motor propio en Zig 0.15.2, escrito desde la especificación, sin MuPDF ni PDFium y sin dependencias: analizador, Deflate (en paralelo para flujos enormes), intérprete, rasterizador por área, fuentes, imágenes, sombreados y transparencia. CMake lo descarga de su repositorio en la etiqueta fijada en su [adaptador](medir/adaptadores/zigzagpdf/README.md) y lo compila con Zig 0.15.2 (el del sistema o el binario oficial de ziglang.org, con su SHA-256 fijado). Dibuja con todos los núcleos. Compila las funciones PostScript (tipo 4) a un núcleo vectorial y, con un JIT propio, a código ARM64 (NEON); las cadenas modulares `(x, y) -> (y, (x + a·y² + c·y + k) mod d)` (`a` 0 o 1) las reconoce por su forma algebraica y las evalúa con aritmética entera, comprobada al compilar (si no cuadra, usa el núcleo general).
 - **[reader-core](https://github.com/caviri/reader-core)** ([demo web](https://caviri.github.io/reader-core/)): motor en Rust puro (AGPL-3.0, `#![forbid(unsafe_code)]`) sobre Hayro y Vello CPU multihilo, sin MuPDF ni PDFium. Cargo lo descarga y compila desde su repositorio en la etiqueta fijada en `medir/arena.py`; su binario `reader-core` ya es el adaptador. Descomprime flujos e imágenes Flate grandes por franjas y evalúa patrones recursivos y sombreados con todos los núcleos.
@@ -894,6 +916,7 @@ TEXTO_LECTORES = """\
 - **[Thorpedf](https://github.com/devruso-php-caca/pdf-arena/tree/main/medir/adaptadores/thorpedf)** (de [imadp7](https://github.com/imadp7)): motor propio en C11 (MIT), sin MuPDF ni PDFium; solo usa zlib. Su código está en `medir/adaptadores/thorpedf/`. Lleva un dibujante para cada tipo de contenido y elige uno por el tamaño y por los operadores que ve al principio de la página.
 - **[Corchete](https://github.com/Gmarcoel/corchete)**: lector en Brainfuck, sin MuPDF ni PDFium: un generador en Python escribe el programa (2,5 GB), que lee el PDF, resuelve colores, fuentes y sombreados y dibuja la página, y un traductor propio lo pasa a C para ejecutarlo. Solo usa las ocho órdenes, pero no es Brainfuck puro: las multiplicaciones, las divisiones y parte de los accesos a memoria van como marcas (secuencias que en un intérprete corriente no calculan nada) que su traductor cambia por operaciones de C. El repositorio incluye el generador en Python, el Brainfuck sin comprimir en 48 trozos verificables con SHA-256 y el host. El host no analiza ni reescribe el PDF: lo pasa al motor, por la vía clásica si cabe o por rangos sobre el fichero original si es mayor. `construir.sh` monta y verifica los trozos, traduce el programa y compila el motor y el host. Se clona en el commit fijado en `medir/arena.py`.
 - **[Fiuu-Boom](https://github.com/javieratomic/fiuu-boom)** (de [javieratomic](https://github.com/javieratomic)): motor propio en RPG IV (MIT), el lenguaje de los AS/400, sin MuPDF ni PDFium y sin dependencias. Como no hay compilador de RPG para macOS, el repositorio trae el suyo: `rpgc.py` traduce a C un subconjunto de RPG IV en formato libre, y lo compila clang. Se clona en la etiqueta fijada en `medir/arena.py` y su binario ya es el adaptador. Descomprime, interpreta y dibuja con todos los núcleos, sin GPU ni JIT. Las rutas rápidas (contenidos enormes, recortes encadenados, puntos en masa, mosaicos anidados, grupos repetidos, funciones PostScript con pasos repetidos y rondas modulares) comprueban sus condiciones con lo que hay en el PDF y, si no se cumplen, siguen el camino general. Abandona con un error si una página pasa de 35 s de reloj y 15 de CPU. Lleva dentro los CMaps y la lista de glifos de Adobe (BSD-3-Clause) y las codificaciones de Symbol y ZapfDingbats de pdf.js (Apache-2.0).
+- **[H1st0ry PDF](https://github.com/felipe9962/h1st0ry-pdf)** (MIT o Apache-2.0): motor propio en Rust, escrito desde la especificación, sin MuPDF ni PDFium y sin dependencias (solo la biblioteca estándar): analizador, Deflate, intérprete, fuentes (Type 1, CFF, TrueType, Type 3), imágenes (JPEG, JPEG 2000, JBIG2, CCITT), color, sombreados, transparencia y rasterizador por área cubierta. Cargo lo descarga de su repositorio en la etiqueta fijada en `medir/arena.py` y lo compila; su binario `h1st0ry` ya es el adaptador. Dibuja con todos los núcleos: descomprime y lee a trozos los flujos Deflate enormes mientras dibuja, y reparte la página en bandas. Lo que queda muy por debajo del píxel (trazos, glifos, mosaicos) lo integra como tinta. Compila las funciones PostScript (tipo 4) a un núcleo vectorial (NEON en ARM64, AVX2 en x86-64). Mide mientras dibuja cuántos bordes distintos caen en los mismos píxeles y, si son muchos y la página es rápida, la repite a 4 × 4 y la reduce (como mucho 20 s entre los dos pases; si no llega, se queda con el primero). Las 14 fuentes estándar sin incrustar las dibuja con TeX Gyre, que lleva dentro.
 - **[COBOL PDF](https://github.com/ddmr2811/cobol-pdf)** (de ddmr2811): motor propio en COBOL (AGPL-3.0), sin MuPDF ni PDFium ni bibliotecas de compresión, imagen, fuentes o cifrado. Se clona en la etiqueta fijada en `medir/arena.py`; su `terceros/gnucobol.sh` baja GnuCOBOL 3.2 y GMP 6.3.0, comprueba su SHA-256 y los compila en su carpeta. Su binario `cobolpdf` ya es el adaptador. Reparte las páginas pesadas entre los núcleos con procesos. Los mosaicos repetidos a menos de unos pocos píxeles los pinta con su color medio, y los grupos pequeños que se repiten muchas veces los dibuja una vez y los pega reducidos. Incluye fuentes libres (Liberation, DejaVu y Droid Sans Fallback) y los CMap de Adobe.
 - **ASSCII** (de [@LarryWalters_](https://x.com/LarryWalters_)): lector de broma en C, sobre MuPDF 1.28.7, en `medir/adaptadores/asscii/`. MuPDF interpreta la página y un dispositivo propio la convierte en 80 × 40 caracteres ASCII con dos colores ANSI 256 cada uno; nunca la rasteriza. Para la arena, cada carácter se dibuja con su glifo de 8 × 8 y se amplía a 1000 px, así que todas sus pruebas salen N/A: es arte ASCII, no una imagen de la página.
 """

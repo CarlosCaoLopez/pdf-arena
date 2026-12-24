@@ -56,5 +56,7 @@
  "tinta:malla:1": "Pinta la segunda malla opaca encima de la primera: no hace caso de su mezcla (/BM Hue), su opacidad ni su máscara (/SMask)",
  "thorpedf:infinito:1": "Falta el rótulo de la página («Pagina k de 1000000») y las rosetas salen borrosas",
  "thorpedf:infinito:982335": "Falta el rótulo de la página («Pagina k de 1000000») y las rosetas salen borrosas",
- "thorpedf:infinito:999999": "Falta el rótulo de la página («Pagina k de 1000000») y las rosetas salen borrosas"
+ "thorpedf:infinito:999999": "Falta el rótulo de la página («Pagina k de 1000000») y las rosetas salen borrosas",
+ "zigzagpdf:ovillo:1": "Sale una mancha maciza en un lado de la figura, que es simétrica: con unas semillas pasa y con otras no",
+ "h1st0ry:malla:1": "Solo dibuja el 44 % de los triángulos (su tope es de 8 millones y la malla tiene 18): falta la parte de arriba"
 }

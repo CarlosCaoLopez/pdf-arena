@@ -119,7 +119,7 @@ window.ARENA_INTERACTIVIDAD = {
   },
   {
    "id": "boquitapdf",
-   "nombre": "BoquitaPDF 3.2.0",
+   "nombre": "BoquitaPDF 3.2.1",
    "nota": "",
    "autor": "AlekJulM",
    "emoji": null
@@ -245,7 +245,7 @@ window.ARENA_INTERACTIVIDAD = {
   },
   {
    "id": "zigzagpdf",
-   "nombre": "ZigZagPdf 0.1.2",
+   "nombre": "ZigZagPdf 0.1.5",
    "nota": "motor propio en Zig",
    "autor": "Somaliadreams",
    "emoji": null
@@ -259,7 +259,7 @@ window.ARENA_INTERACTIVIDAD = {
   },
   {
    "id": "solstice",
-   "nombre": "Solstice 0.2.1",
+   "nombre": "Solstice 0.2.3",
    "nota": "motor propio en Rust, sin dependencias",
    "autor": "cavearr",
    "emoji": null
@@ -290,6 +290,13 @@ window.ARENA_INTERACTIVIDAD = {
    "nombre": "Fiuu-Boom 0.1.0",
    "nota": "BobMaxxing y gracias Claude por hacer que RPG funcione en Mac",
    "autor": "javieratomic",
+   "emoji": null
+  },
+  {
+   "id": "h1st0ry",
+   "nombre": "H1st0ry 0.1.1",
+   "nota": "motor propio en Rust, sin dependencias",
+   "autor": "felipe9962",
    "emoji": null
   }
  ],
@@ -591,21 +598,21 @@ window.ARENA_INTERACTIVIDAD = {
    }
   },
   "boquitapdf": {
-   "inter": 0.986,
+   "inter": 0.9811,
    "ms": {
-    "scroll": 1.8,
-    "salto": 3.55,
-    "zoom": 11.38,
-    "gigante": 373.35
+    "scroll": 1.95,
+    "salto": 3.81,
+    "zoom": 13.37,
+    "gigante": 403.06
    },
    "notas": {
     "scroll": 1.0,
     "salto": 1.0,
     "zoom": 1.0,
-    "gigante": 0.9441
+    "gigante": 0.9245
    },
-   "abrir": 1.65,
-   "zoom1000": 3.55,
+   "abrir": 0.3,
+   "zoom1000": 3.81,
    "estados": {
     "scroll": "ok",
     "zoom": "ok",
@@ -871,21 +878,21 @@ window.ARENA_INTERACTIVIDAD = {
    "dibujo": {}
   },
   "teseo": {
-   "inter": 0.75,
+   "inter": 0.9761,
    "ms": {
-    "scroll": 1.99,
-    "salto": 2.38,
-    "zoom": 8.35,
-    "gigante": 41793.93
+    "scroll": 1.36,
+    "salto": 1.75,
+    "zoom": 5.66,
+    "gigante": 435.78
    },
    "notas": {
     "scroll": 1.0,
     "salto": 1.0,
     "zoom": 1.0,
-    "gigante": 0.0
+    "gigante": 0.9046
    },
-   "abrir": 3.0,
-   "zoom1000": 2.39,
+   "abrir": 7.05,
+   "zoom1000": 1.74,
    "estados": {
     "scroll": "ok",
     "zoom": "ok",
@@ -1009,21 +1016,21 @@ window.ARENA_INTERACTIVIDAD = {
    "dibujo": {}
   },
   "zigzagpdf": {
-   "inter": 0.9885,
+   "inter": 0.9888,
    "ms": {
-    "scroll": 2.32,
-    "salto": 3.12,
-    "zoom": 12.13,
-    "gigante": 202.54
+    "scroll": 2.31,
+    "salto": 3.4,
+    "zoom": 13.29,
+    "gigante": 249.89
    },
    "notas": {
-    "scroll": 0.9539,
+    "scroll": 0.9552,
     "salto": 1.0,
     "zoom": 1.0,
     "gigante": 1.0
    },
-   "abrir": 0.24,
-   "zoom1000": 2.97,
+   "abrir": 0.38,
+   "zoom1000": 3.4,
    "estados": {
     "scroll": "ok",
     "zoom": "ok",
@@ -1055,21 +1062,21 @@ window.ARENA_INTERACTIVIDAD = {
    "dibujo": {}
   },
   "solstice": {
-   "inter": 0.9207,
+   "inter": 0.9742,
    "ms": {
-    "scroll": 1.7,
-    "salto": 5.47,
-    "zoom": 16.18,
-    "gigante": 953.85
+    "scroll": 1.89,
+    "salto": 5.15,
+    "zoom": 12.49,
+    "gigante": 449.4
    },
    "notas": {
     "scroll": 1.0,
     "salto": 1.0,
-    "zoom": 0.9784,
-    "gigante": 0.7043
+    "zoom": 1.0,
+    "gigante": 0.8967
    },
-   "abrir": 0.39,
-   "zoom1000": 5.47,
+   "abrir": 1.19,
+   "zoom1000": 5.15,
    "estados": {
     "scroll": "ok",
     "zoom": "ok",
@@ -1179,6 +1186,29 @@ window.ARENA_INTERACTIVIDAD = {
    },
    "abrir": 1.81,
    "zoom1000": 4.36,
+   "estados": {
+    "scroll": "ok",
+    "zoom": "ok",
+    "gigante": "ok"
+   },
+   "dibujo": {}
+  },
+  "h1st0ry": {
+   "inter": 0.9643,
+   "ms": {
+    "scroll": 1.54,
+    "salto": 2.43,
+    "zoom": 6.7,
+    "gigante": 524.77
+   },
+   "notas": {
+    "scroll": 1.0,
+    "salto": 1.0,
+    "zoom": 1.0,
+    "gigante": 0.8571
+   },
+   "abrir": 0.21,
+   "zoom1000": 2.42,
    "estados": {
     "scroll": "ok",
     "zoom": "ok",
