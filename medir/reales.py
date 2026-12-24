@@ -62,7 +62,8 @@ FAMILIA = {"sumatrapdf": "mupdf", "sioyek": "mupdf", "puntillista": "mupdf", "qu
 # `sospechas`; las demás de esa lista son fallos de verdad.
 EXCLUIDOS = {n: por for por, nombres in {
     "75 variantes de la misma página para JBIG2: pesarían como 75 documentos": "bitmap*",
-    "grupos knockout: PDFium, Poppler y PDFKit no los hacen, así que el consenso está mal": "knockout*",
+    "grupos knockout: PDFium, Poppler y PDFKit no los hacen, así que el consenso está mal":
+        "knockout* perf_transparency_groups",
     "anotaciones sin /AP: inventarse su apariencia es un extra del visor (como en la conformidad)":
         "annotation-highlight-without-appearance annotation-ink-without-appearance annotation-line-without-appearance* "
         "annotation-square-circle-without-appearance annotation-squiggly-without-appearance "
