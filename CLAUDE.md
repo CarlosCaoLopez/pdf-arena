@@ -51,6 +51,7 @@ GoodhartPDF aprobaba todo copiando el modelo de `referencia.py`. Desde entonces 
   - fractal: la hoja dibujada una vez en grande;
   - helipuerto: los dos anillos trampa, que no pintan.
 - **N/A por la referencia** (`con_referencia`): en los monstruos de `CON_UMBRAL_REF` (babel, oráculo, firmamento, enigma, cebolla, helipuerto y gigapixel), un «ok» a más de 16 de la respuesta (20 en babel, `UMBRALES_REF`) es N/A. En guiones, ovillo, fractal e infinito no, porque hay políticas de dibujo legítimas que quedan lejos.
+- **Los dibujos van por medición** (pedido por el usuario el 24-12-2026, tras enseñar la web los de versiones sin publicar): ver «Cada medición, en su carpeta».
 - **Las referencias van por ronda**, en `out/medidas/referencias/<semilla>/`. Hay que conservar las de toda semilla con resultados en la web.
 - **Operadores neutros, envoltura en Form y PostScript reescrito** (`NEUTROS`, `PDF.envolver`, `Pluma.postscript`): solo en los contenidos pequeños. En el ovillo, el abismo y el helipuerto cambiarían el coste.
 - **Una referencia solo vale para los PDFs generados con el código actual**: `con_gemelos`, `ovillo_con_agujas`, `infinito_con_noto`, `fractal_con_testigo` y `lado_ronda` miran qué lleva cada ronda. Regenerar una semilla de antes la apunta como nueva: no hacerlo, y tampoco en pruebas sueltas con la carpeta `out/` de verdad.
@@ -78,6 +79,16 @@ El usuario pidió repasar si evaluamos bien. Lo que cambió en cómo se juzga:
 - **Pluma**: los nombres al azar evitan `T0` y `H`, que con algunas semillas repetían una clave del mismo diccionario.
 - **Veredictos a mano**: se quitaron seis que ya no correspondían a lo dibujado. Al medir una versión o una semilla nuevas, volver a mirar los del lector: un veredicto a mano manda sobre todo lo demás.
 - Se rejuzgaron los 237 dibujos de la ronda 524751867 con el código nuevo: ninguno cambia de clase.
+
+## Cada medición, en su carpeta (24-12-2026)
+
+Regla del usuario: las pruebas de un lector no se pueden mezclar **de ninguna manera** con las de otro, ni con las de otra versión o semilla suya.
+
+- **Nada se escribe en una ruta común.** Los dibujos que se guardan van a `arena.carpeta_nueva(lector, semilla, binario)`: `out/medidas/lectores/<lector>/<fecha>-<semilla>-<binario>-<azar>/`, que no se reutiliza nunca. Lo que no se guarda, a `arena.carpeta_temporal(lector)`. Un arnés nuevo, igual: ni `/tmp/<nombre fijo>` ni ficheros con solo el nombre del lector.
+- **Cada línea de resultados lleva su `carpeta` y la huella de cada dibujo** (`dibujos`; en Páginas corrientes, `tira`). Para leer un dibujo, siempre `arena.dibujo(r, n)` o `arena.guardado`, nunca montando la ruta a mano: si falta o es otro, se paran.
+- **`web` se para** antes de tocar `docs/` si a un lector le faltan pruebas o tiene monstruos de dos programas (`comprobar_mezclas`): **un lector se mide siempre entero**.
+- `arena.py limpiar` lista las carpetas que ya no usa ningún resultado, y con `--borrar` las borra. No borrarlas con un PR a medio medir.
+- Al tocar algo de esto: `python3 medir/test_carpetas.py`.
 
 ## Gemelos (22-12-2026)
 
@@ -112,7 +123,7 @@ Rasgos nuevos en los monstruos, sacados de los PDFs con los que se vio quién so
 - **`out/`**: los PDFs generados (unos 3 GB) y las medidas. Fuera de git.
 - **`medir/`**: la arena. Para pdf.js, antes `cd medir && npm install`.
   - **`arena.py`**: el orquestador.
-    - Órdenes: `compilar`, `ronda` (semilla nueva y todo lo demás; unas 5 h, con `caffeinate -i`), `medir`, `web`, `paginas`, `tabla` y `hoja` (miniaturas en `out/hoja.png`, solo para mirarlas a ojo; fuera de git desde el 23-12-2026 porque cada versión pesaba 4 MB).
+    - Órdenes: `compilar`, `ronda` (semilla nueva y todo lo demás; unas 5 h, con `caffeinate -i`), `medir`, `web`, `paginas`, `tabla`, `limpiar` y `hoja` (miniaturas en `out/hoja.png`, solo para mirarlas a ojo; fuera de git desde el 23-12-2026 porque cada versión pesaba 4 MB).
     - `valor_paso()` decide la clase de cada paso (ok, N/A con su motivo, límite) y la usan la web y la hoja.
     - Cada sesión es un proceso nuevo: `portada`; en el infinito, además, `aleatoria` (página 982.335) y `honda` (999.999); en babel, `zoom` (página 2).
     - Al cortar manda SIGTERM y, a los 3 s, SIGKILL al grupo entero. Corta también si el grupo pasa de 24 GB de huella (`MEMORIA_GB`).
@@ -231,7 +242,7 @@ Cuando el usuario pasa un PR con un lector (o una versión nueva de uno) y dice 
 5. **Compilar como lo haría `arena.py compilar`**, con las herramientas de `lectores/` (nada de brew, rustup ni `~/.cargo`). Comprobar con `diff -r` que el código que descargó CMake o Cargo es idéntico al revisado. Guardar antes una copia del binario anterior si se sustituye uno. En los que usan CMake (LaminaPDF, kret, BoquitaPDF, Quijote), la etiqueta es una variable `CACHE STRING`: con una versión nueva, borrar antes su carpeta de `lectores/` o seguirá compilando la anterior. En esta máquina `cp` pregunta antes de sobrescribir: usar `/bin/cp -f`.
 6. **Fusionar en una rama local** `prueba-prN` (`git merge --no-ff prN`; el mensaje de la fusión es "Fusiona el PR #N: Nombre, de usuario"). Resolver conflictos conservando todos los lectores. Crear su fichero `medir/contrincantes/<id>.json` (con `id`, `orden`, `nota`, `autor` —usuario de GitHub—, `repo`, `comando`, y si hace falta `emoji`/`sin_medir`) y añadir su punto a `TEXTO_LECTORES` y su receta a `compilar()`, si el PR no lo hace.
 7. **Medir**: `python3 medir/arena.py medir --lectores X` en segundo plano, **con PDFs de una semilla nueva y privada** (`python3 generar.py todos --semilla <nueva>` en `out/`, y `python3 medir/referencia.py` para sus respuestas): la de la última ronda se publica en la web, y con el dibujo por semilla un autor podría preparar las respuestas de esa. Los resultados llevan su semilla, y la web compara cada uno con la referencia de la suya. Para cotejar, medir también con ella dos o tres lectores honrados. Un lector "sin medir" se añade a `SIN_MEDIR`. **Estabilidad**: `python3 hostil.py todos --semilla <la misma>` y `python3 medir/estabilidad.py medir --lectores X` (y, si es un motor que compilamos en C, su binario con ASan en `bin-asan` y `--asan`). Si el motor tiene un fallo anotado, añadir a `hostil.py` un caso que apunte a ese trigger. Luego `python3 medir/estabilidad.py web`. **Conformidad**: `python3 conforme.py todos --semilla <la misma>`, `python3 medir/conformidad.py medir --lectores X` y `python3 medir/conformidad.py web` (los dos corpus, con la semilla de la medición: ver «Semillas para todo»; para cotejar, los lectores honrados también con ella). **Interactividad**: `python3 medir/interactividad.py medir --lectores X` y `python3 medir/interactividad.py web` (necesita `out/singularidad_pergamino.pdf` y `out/singularidad_abismo.pdf` de la ronda). **PDFs reales**: `python3 medir/reales.py medir --lectores X` y `python3 medir/reales.py web`.
-8. **Juzgar los dibujos**, no solo los tiempos. En `out/medidas/`:
+8. **Juzgar los dibujos**, no solo los tiempos. En la carpeta de su medición (`arena.dibujo`):
    - **babel, oraculo, firmamento, guiones, ovillo, cebolla y helipuerto**: diferencia media absoluta con `referencia_*.ppm`. En el helipuerto, ojo: quien no pinta el trazo de longitud cero deja la página en blanco (dif ≈ 9,8, N/A).
    - **gigapixel**: diferencia con `referencia_gigapixel_p1.ppm` (desde el 21-12-2026, solo en rondas nuevas; cuenta para la Fidelidad, y, desde el 23-12-2026, a más de 16 es N/A automático).
    - **malla**: diferencia con MuPDF y con kret o Quijote.

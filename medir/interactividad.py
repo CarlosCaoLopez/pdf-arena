@@ -135,33 +135,19 @@ def ejecutar_pasos(cmd, limite):
     return estado, pasos
 
 
-def limpiar_ppm(prefijo):
-    carpeta, base = os.path.dirname(prefijo), os.path.basename(prefijo)
-    try:
-        for f in os.listdir(carpeta):
-            if f.startswith(base) and f.endswith(".ppm"):
-                os.remove(os.path.join(carpeta, f))
-    except OSError:
-        pass
-
-
 def correr(lector, fichero, paginas, lado, limite, revisar=None):
     """Un proceso del adaptador a `lado` px; devuelve (estado, pasos), o (estado, pasos, lo que diga `revisar`) si se
-    da: una función del prefijo de los PPM, que se mira antes de borrarlos."""
+    da: una función del prefijo de los PPM, que se mira antes de borrarlos. Cada proceso escribe en una carpeta suya."""
     lado_previo = arena.LADO
     arena.LADO = lado
-    prefijo = os.path.join("/tmp", "interact_%s_%d" % (lector, lado))
-    cmd = arena.comando(lector, fichero, prefijo, paginas)
-    arena.LADO = lado_previo
-    if cmd is None:
-        return (None, {}) if revisar is None else (None, {}, None)
-    estado, pasos = ejecutar_pasos(cmd, limite)
-    if revisar is None:
-        limpiar_ppm(prefijo)
-        return estado, pasos
-    visto = revisar(prefijo)
-    limpiar_ppm(prefijo)
-    return estado, pasos, visto
+    with arena.carpeta_temporal(lector) as tmp:
+        prefijo = os.path.join(tmp, "p")
+        cmd = arena.comando(lector, fichero, prefijo, paginas)
+        arena.LADO = lado_previo
+        if cmd is None:
+            return (None, {}) if revisar is None else (None, {}, None)
+        estado, pasos = ejecutar_pasos(cmd, limite)
+        return (estado, pasos) if revisar is None else (estado, pasos, revisar(prefijo))
 
 
 def dif_pergamino(ppm, k, semilla, reducir=1):
@@ -190,7 +176,7 @@ def dif_pergamino(ppm, k, semilla, reducir=1):
 def medir_lector(lector, limite):
     """Las cuatro subpruebas de un lector. Devuelve el registro o None si no está disponible."""
     reg = {"fecha": arena.datetime.datetime.now().isoformat(timespec="seconds"), "maquina": arena.maquina(),
-           "lector": lector, "limite": limite, **arena.contexto(arena.comando(lector, PERGAMINO, "/tmp/x", [1]))}
+           "lector": lector, "limite": limite, **arena.contexto(arena.comando(lector, PERGAMINO, "x", [1]))}
 
     sem_p, sem_a = arena.semilla_de_ruta(PERGAMINO), arena.semilla_de_ruta(ABISMO)
     reg["semilla"] = sem_p

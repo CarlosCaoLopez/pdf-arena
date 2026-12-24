@@ -141,22 +141,17 @@ def ejecutar(cmd, limite):
 
 
 def una(lector, caso, pdf, limite, asan):
-    prefijo = os.path.join("/tmp", "estab_%s_%s" % (lector, caso))
-    cmd = (comando_asan if asan else arena.comando)(lector, pdf, prefijo, [1])
-    if cmd is None:
-        return None
-    ctx = arena.contexto(cmd)
-    estado, senal, real, cpu, rss, stderr = ejecutar(cmd, limite)
+    with arena.carpeta_temporal(lector) as tmp:
+        cmd = (comando_asan if asan else arena.comando)(lector, pdf, os.path.join(tmp, caso), [1])
+        if cmd is None:
+            return None
+        ctx = arena.contexto(cmd)
+        estado, senal, real, cpu, rss, stderr = ejecutar(cmd, limite)
     san = bool(asan and any(RE_SAN.search(l) for l in stderr))
     if san and estado == "aguanta":
         # El sanitizer encontró un fallo de memoria aunque el proceso no muriera por una señal (p. ej. «nested bug»,
         # que sale con código 1): es un cierre.
         estado = "cierre"
-    for ext in ("_p1.ppm",):
-        try:
-            os.remove(prefijo + ext)
-        except OSError:
-            pass
     return {"fecha": arena.datetime.datetime.now().isoformat(timespec="seconds"), "maquina": arena.maquina(),
             "lector": lector, "caso": caso, "semilla": semilla_corpus(), "asan": asan, "limite": limite,
             "estado": estado, "senal": senal,
@@ -179,7 +174,7 @@ def medir(args):
         disponible = True
         if args.solo_fuzz:
             # Solo el fuzzing (los casos estructurales no cambian); comprobar antes que el lector existe.
-            if (comando_asan if args.asan else arena.comando)(lector, os.path.join(HOSTIL, "basico.pdf"), "/tmp/x", [1]) is None:
+            if (comando_asan if args.asan else arena.comando)(lector, os.path.join(HOSTIL, "basico.pdf"), "x", [1]) is None:
                 print("%s: no disponible%s" % (lector, " con ASan" if args.asan else ""), file=sys.stderr)
                 continue
             medir_fuzz(lector, args.limite, args.asan)
@@ -208,11 +203,11 @@ def medir_fuzz(lector, limite, asan):
     ficheros = sorted(f for f in os.listdir(carpeta) if f.endswith(".pdf"))
     cuenta = {"aguanta": 0, "cierre": 0, "cuelgue": 0, "memoria": 0, "sanitizer": 0}
     peores = []
-    ctx = arena.contexto((comando_asan if asan else arena.comando)(lector, "", "/tmp/x", [1]))
+    ctx = arena.contexto((comando_asan if asan else arena.comando)(lector, "", "x", [1]))
     for fich in ficheros:
-        estado, senal, real, cpu, rss, stderr = ejecutar(
-            (comando_asan if asan else arena.comando)(lector, os.path.join(carpeta, fich),
-                                                      "/tmp/estab_fuzz", [1]), limite)
+        with arena.carpeta_temporal(lector) as tmp:
+            estado, senal, real, cpu, rss, stderr = ejecutar((comando_asan if asan else arena.comando)(
+                lector, os.path.join(carpeta, fich), os.path.join(tmp, "fuzz"), [1]), limite)
         san = bool(asan and any(RE_SAN.search(x) for x in stderr))
         if san and estado == "aguanta":
             estado = "cierre"

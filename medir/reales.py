@@ -229,7 +229,7 @@ def medir(args):
     jueces = {j: cargar_bloques(j) for j in JUECES}
     for l in args.lectores:
         t0 = time.time()
-        ctx = arena.contexto(arena.comando(l, "", "/tmp/x", [1]))
+        ctx = arena.contexto(arena.comando(l, "", "x", [1]))
         # los jueces ya están dibujados en `consenso`, pero hacen falta sus tiempos y errores: se repiten
         guardados = cargar_bloques(l) if l in JUECES else None
         res = pasar(l, paginas)

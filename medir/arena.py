@@ -7,6 +7,7 @@
     python3 medir/arena.py web                      # datos e imágenes de la web de resultados (docs/)
     python3 medir/arena.py tabla                    # regenera el resumen del README
     python3 medir/arena.py hoja                     # hoja de miniaturas en out/hoja.png, para revisarlas a ojo
+    python3 medir/arena.py limpiar [--borrar]       # las carpetas de dibujos que ya no usa ningún resultado publicado
 
 Cada prueba es una sesión: un proceso nuevo del lector abre el PDF y dibuja una página con el lado mayor
 al lado de la ronda (generar.lado_ronda: 992 o 1008 px; 1000 en las rondas de antes del 22-12-2026). El adaptador del lector (medir/adaptadores/) informa del tiempo de cada paso; el orquestador mide
@@ -17,8 +18,9 @@ Los PDFs tienen que llevar semilla: generar.py los escribe cada vez de otra form
 no sirva de nada reconocer cómo están escritos. La semilla se guarda con cada resultado, y la web solo usa
 la última de cada lector: los resultados de rondas distintas no se mezclan.
 
-Los resultados se añaden a medir/resultados.jsonl (cuenta el último de cada prueba). Las imágenes van a
-out/medidas/. "Termina bien" no es "dibuja bien": las páginas de un solo color se marcan solas, y los dibujos
+Los resultados se añaden a medir/resultados.jsonl (cuenta el último de cada prueba). Los dibujos de cada medición van a
+una carpeta suya, out/medidas/lectores/<lector>/<fecha>-<semilla>-<binario>-<al azar>/, que no se vuelve a usar; su línea
+guarda la carpeta y la huella de cada dibujo, y la web solo usa el que cuadra con las dos (`dibujo`). "Termina bien" no es "dibuja bien": las páginas de un solo color se marcan solas, y los dibujos
 incompletos o erróneos que se ven a ojo se anotan en medir/veredictos.json.
 """
 import argparse
@@ -36,6 +38,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 
@@ -48,6 +51,7 @@ LECT = os.path.join(RAIZ, 'lectores')
 BIN = os.path.join(LECT, 'bin')
 PDFS_DIR = os.path.join(RAIZ, 'out')
 IMAGENES = os.path.join(RAIZ, 'out', 'medidas')
+MEDICIONES = os.path.join(IMAGENES, 'lectores')  # <lector>/<una carpeta por medición>/: ver carpeta_nueva
 RESULTADOS = os.path.join(MEDIR, 'resultados.jsonl')
 VEREDICTOS = os.path.join(MEDIR, 'veredictos.json')
 HOJA = os.path.join(RAIZ, 'out', 'hoja.png')     # fuera de git: la web enseña los mismos dibujos en #dibujos
@@ -555,6 +559,52 @@ def contexto(cmd=None):
 _HUELLAS = {}
 
 
+def huella(ruta):
+    with open(ruta, 'rb') as f:
+        return hashlib.file_digest(f, 'sha256').hexdigest()[:16]
+
+
+def carpeta_nueva(lector, semilla, binario):
+    """Una carpeta vacía para los dibujos de una medición de un lector, que nadie más usa: ni otro lector, ni otra versión,
+    ni otra medición del mismo. Devuelve el nombre que se apunta en el resultado; la ruta la da `ruta_medicion`."""
+    suya = os.path.join(MEDICIONES, lector)
+    os.makedirs(suya, exist_ok=True)
+    ahora = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
+    return os.path.basename(tempfile.mkdtemp(prefix=f'{ahora}-{semilla}-{binario or "sin_huella"}-', dir=suya))
+
+
+def ruta_medicion(lector, carpeta):
+    return os.path.join(MEDICIONES, lector, carpeta)
+
+
+def carpeta_temporal(lector):
+    """Para lo que no se guarda (los demás arneses): una carpeta por ejecución, que se borra sola al salir del `with`."""
+    return tempfile.TemporaryDirectory(prefix=f'arena_{lector}_', ignore_cleanup_errors=True)
+
+
+def guardado(r, fichero, suya):
+    """La ruta de `fichero` en la carpeta de la medición `r`, si es el que dejó ella (`suya`, su huella). Si no está o es
+    otro, se para: antes de esto, la web enseñaba lo último que hubiera dibujado el lector, fuera de la versión y de la
+    semilla que fuera."""
+    ruta = os.path.join(ruta_medicion(r['lector'], r['carpeta']), fichero)
+    if not os.path.exists(ruta):
+        raise SystemExit(f'falta {os.path.relpath(ruta, RAIZ)}, del resultado de {r["lector"]} del {r["fecha"]}: hay que '
+                         f'volver a medirlo')
+    if huella(ruta) != suya:
+        raise SystemExit(f'{os.path.relpath(ruta, RAIZ)} no es el dibujo del resultado de {r["lector"]} del {r["fecha"]}: '
+                         f'hay que volver a medirlo')
+    return ruta
+
+
+def dibujo(r, n):
+    """La ruta del dibujo de la página n que dejó la medición `r`, o None si no dejó ninguno."""
+    if 'carpeta' not in r:
+        raise SystemExit(f'el resultado de {r["lector"]} en {r["pdf"]} del {r["fecha"]} no dice en qué carpeta están sus '
+                         f'dibujos: hay que volver a medirlo')
+    suya = r['dibujos'].get(str(n))
+    return guardado(r, f'{r["pdf"]}_p{n}.ppm', suya) if suya else None
+
+
 def sin_proteger():
     """Las carpetas de trabajo que Spotlight indexaría. macOS solo se salta las que acaban en `.noindex`, así que cada una
     tiene que ser un enlace a otra con ese nombre."""
@@ -640,16 +690,13 @@ def juzgar(ruta, pdf, semilla):
     return {'testigo': motivo} if motivo else {}
 
 
-def sesion(lector, pdf, nombre, paginas, limite):
+def sesion(lector, pdf, nombre, paginas, limite, carpeta):
     fichero = os.path.join(PDFS_DIR, f'singularidad_{pdf}.pdf')
     semilla = semilla_de(pdf)
-    prefijo = os.path.join(IMAGENES, f'{lector}_{pdf}')
+    prefijo = os.path.join(ruta_medicion(lector, carpeta), pdf)
     cmd = comando(lector, fichero, prefijo, paginas)
     if cmd is None:
         return None
-    for p in paginas:  # que no quede una imagen de una medición anterior
-        if os.path.exists(f'{prefijo}_p{p}.ppm'):
-            os.remove(f'{prefijo}_p{p}.ppm')
     ctx = contexto(cmd)
     log = f'{prefijo}_{nombre}.log'
     with open(log, 'w') as ferr:
@@ -721,6 +768,9 @@ def sesion(lector, pdf, nombre, paginas, limite):
             p['error'] = limpiar(p['error'])
         if p.get('paso') == 'pagina' and 's' in p:
             p.update(juzgar(f'{prefijo}_p{p.get("n")}.ppm', pdf, semilla))
+    dibujos = {str(n): huella(f'{prefijo}_p{n}.ppm') for n in paginas if os.path.exists(f'{prefijo}_p{n}.ppm')}
+    if semilla_de(pdf) != semilla:
+        raise SystemExit(f'{os.path.relpath(fichero, RAIZ)} ha cambiado de semilla mientras se medía a {lector}')
     codigo = proc.returncode
     if sin_memoria.is_set():
         estado = 'memoria'
@@ -732,31 +782,37 @@ def sesion(lector, pdf, nombre, paginas, limite):
         estado = 'ok'
     return {
         'fecha': datetime.datetime.now().isoformat(timespec='seconds'),
-        'maquina': maquina(), 'semilla': semilla_de(pdf), 'lector': lector, 'pdf': pdf, 'sesion': nombre, 'paginas': paginas,
+        'maquina': maquina(), 'semilla': semilla, 'lector': lector, 'pdf': pdf, 'sesion': nombre, 'paginas': paginas,
         'lado': LADO, 'peso_pdf': os.path.getsize(fichero), 'limite': limite, 'estado': estado, 'codigo': codigo,
         'senal': signal.Signals(-codigo).name if codigo < 0 and estado == 'error' else None,
         'real': round(real, 3), 'cpu': round(uso.ru_utime + uso.ru_stime, 3),
         'rss_mb': round(uso.ru_maxrss / 2**20, 1),  # en macOS, ru_maxrss va en bytes
-        'motor': {k: v for k, v in motor.items() if k != 'paso'}, 'pasos': pasos, 'stderr': stderr, **ctx,
+        'motor': {k: v for k, v in motor.items() if k != 'paso'}, 'pasos': pasos, 'stderr': stderr,
+        'carpeta': carpeta, 'dibujos': dibujos, **ctx,
     }
 
 
 def medir(args):
     global LADO
-    os.makedirs(IMAGENES, exist_ok=True)
     semillas = {semilla_de(pdf) for pdf in args.pdfs}
     if None in semillas or len(semillas) > 1:
         raise SystemExit('los PDFs tienen que salir todos de la misma semilla: python3 generar.py todos')
-    LADO = _generar().lado_ronda(next(iter(semillas)))  # 992 o 1008 (1000 en las rondas de antes)
+    semilla = next(iter(semillas))
+    LADO = _generar().lado_ronda(semilla)  # 992 o 1008 (1000 en las rondas de antes)
     avisar_carga()
     for lector in args.lectores:
+        cmd = comando(lector, 'x.pdf', 'x', [1])
+        if cmd is None:
+            print(f'{lector}: no disponible (python3 medir/arena.py compilar)', file=sys.stderr)
+            continue
+        binario = contexto(cmd).get('binario')
+        carpeta = carpeta_nueva(lector, semilla, binario)
         for pdf, nombre, paginas in SESIONES:
             if pdf not in args.pdfs or (args.sesiones and nombre not in args.sesiones):
                 continue
-            r = sesion(lector, pdf, nombre, paginas, args.limite)
-            if r is None:
-                print(f'{lector}: no disponible (python3 medir/arena.py compilar)', file=sys.stderr)
-                break
+            r = sesion(lector, pdf, nombre, paginas, args.limite, carpeta)
+            if (r['semilla'], r.get('binario')) != (semilla, binario):
+                raise SystemExit(f'{lector}: el programa o los PDFs han cambiado a mitad de la medición; {pdf} no se apunta')
             with open(RESULTADOS, 'a') as f:
                 f.write(json.dumps(r, ensure_ascii=False) + '\n')
             pasos = ' '.join(f'{p["paso"]}{p.get("n", "")}=' + (f'{p["s"]:.2f}s' if 's' in p else 'ERROR')
@@ -1420,6 +1476,19 @@ def cargar_veredictos():
     return {k: t for k, t in v.items() if not k.startswith('_')}
 
 
+def comprobar_mezclas(reg):
+    """Se para si los resultados de un lector vienen de dos programas distintos (serían dos versiones en la misma fila) o
+    si le faltan pruebas: solo cuentan las de su última semilla, y con medir una suelta desaparecerían las demás."""
+    for l in lectores_medidos(reg):
+        faltan = [f'{pdf} ({ses})' for pdf, ses, _ in SESIONES if (l, pdf, ses) not in reg]
+        if faltan:
+            raise SystemExit(f'{l}: faltan {", ".join(faltan)} con su última semilla; hay que medirlos todos')
+        suyos = {r.get('binario') for k, r in reg.items() if k[0] == l}
+        if len(suyos) > 1:
+            raise SystemExit(f'{l}: hay monstruos medidos con programas distintos ({", ".join(map(str, suyos))}); hay que '
+                             f'medirlos todos con el mismo')
+
+
 def lectores_medidos(reg):
     return [l for l in LECTORES if any(k[0] == l for k in reg)]
 
@@ -1594,9 +1663,10 @@ _REFS = {}
 
 
 def diferencia(img, pdf, n, semilla):
-    """Diferencia media por canal entre el dibujo `img` y la respuesta calculada de su ronda, o None."""
+    """Diferencia media por canal entre el dibujo `img` (de `dibujo`; None si no hay) y la respuesta calculada de su ronda,
+    o None."""
     ref = ruta_referencia(pdf, n, semilla)
-    if not os.path.exists(img) or ref is None:
+    if not img or ref is None:
         return None
     if ref not in _REFS:
         _REFS[ref] = leer_ppm(ref).astype(np.int16)
@@ -1607,7 +1677,7 @@ def diferencia(img, pdf, n, semilla):
 def otras_medidas(img, pdf, n, semilla):
     """(ancho, alto, ancho y alto de la respuesta) si el dibujo no tiene las medidas de la página, o None."""
     ref = ruta_referencia(pdf, n, semilla)
-    if not os.path.exists(img) or ref is None:
+    if not img or ref is None:
         return None
     a, b = encajar_como(leer_ppm(img), leer_ppm(ref))
     return None if a.shape == b.shape else (a.shape[1], a.shape[0], b.shape[1], b.shape[0])
@@ -1637,6 +1707,9 @@ def web(_args):
     reg = ultimos()
     if not reg:
         raise SystemExit('no hay resultados: python3 medir/arena.py medir')
+    comprobar_mezclas(reg)
+    # Antes de tocar docs/: que esté el dibujo de cada resultado, y que sea el suyo.
+    dibujos = {k: dibujo(r, r['paginas'][0]) for k, r in reg.items()}
     if not glob.glob(os.path.join(IMAGENES, '**', 'referencia_*.ppm'), recursive=True):
         print('aviso: faltan las respuestas correctas (python3 medir/referencia.py)', file=sys.stderr)
     veredictos = cargar_veredictos()
@@ -1676,7 +1749,7 @@ def web(_args):
             n = pags[0]
             clase, s, motivo = valor_paso(r, veredictos, 'pagina', n)
             c_abrir, s_abrir, m_abrir = valor_paso(r, veredictos, 'abrir')
-            img = os.path.join(IMAGENES, f'{l}_{pdf}_p{n}.ppm')
+            img = dibujos[l, pdf, ses]
             dif = diferencia(img, pdf, n, r.get('semilla'))
             clase, motivo = con_referencia(clase, motivo, pdf, dif,
                                            None if dif is not None else otras_medidas(img, pdf, n, r.get('semilla')))
@@ -1690,7 +1763,7 @@ def web(_args):
                 'clase_abrir': c_abrir, 'abrir': s_abrir, 'motivo_abrir': m_abrir,
                 'cpu': r['cpu'], 'rss_mb': r['rss_mb'], 'cortado': r['estado'] in ('limite', 'memoria'),
                 'limite': r['limite'], 'fecha': r['fecha'][:10], 'dif': dif,
-                'imagen': miniatura(img, f'img/{l}_{pdf}_p{n}.webp', Image) if os.path.exists(img) else None,
+                'imagen': miniatura(img, f'img/{l}_{pdf}_p{n}.webp', Image) if img else None,
                 **({'referencia': mini_suya} if suya else {}),
             }
 
@@ -1801,15 +1874,15 @@ def hoja(_args):
                 continue
             r = reg.get((l, pdf, ses))
             clase, s, motivo = valor_paso(r, veredictos, 'pagina', p)
+            ruta = dibujo(r, p) if r is not None else None
             if r is not None:
-                suyo = os.path.join(IMAGENES, f'{l}_{pdf}_p{p}.ppm'), pdf, p, r.get('semilla')
+                suyo = ruta, pdf, p, r.get('semilla')
                 dif = diferencia(*suyo)
                 clase, motivo = con_referencia(clase, motivo, pdf, dif, None if dif is not None else otras_medidas(*suyo))
             es_na = clase == 'na'
             if not es_na:
                 motivo = '—' if r is None else fmt_lim(r) if clase == 'limite' else fmt_s(s)
-            ruta = os.path.join(IMAGENES, f'{l}_{pdf}_p{p}.ppm')
-            if os.path.exists(ruta):
+            if ruta:
                 mini = Image.fromarray(leer_ppm(ruta))
                 mini.thumbnail((M - 2 * BORDE, M - 2 * BORDE))
                 if es_na:
@@ -1821,6 +1894,23 @@ def hoja(_args):
                          (255, 150, 150) if es_na else (200, 200, 200))
     im.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(HOJA, optimize=True)
     print(f'{HOJA}: {os.path.getsize(HOJA) / 1024:.0f} KB')
+
+
+def limpiar_medidas(args):
+    """Las carpetas de MEDICIONES que no usa ningún resultado de los que se publican. Solo las lista, si no se pide
+    --borrar: pueden ser de un PR que se está midiendo en su rama."""
+    usadas = {(r['lector'], r.get('carpeta')) for r in ultimos().values()}
+    ruta = os.path.join(MEDIR, 'paginas_corrientes.jsonl')
+    if os.path.exists(ruta):
+        with open(ruta) as f:
+            usadas |= {(r['lector'], r.get('carpeta')) for r in map(json.loads, f)}
+    sobran = [d for d in sorted(glob.glob(os.path.join(MEDICIONES, '*', '*')))
+              if tuple(d.split(os.sep)[-2:]) not in usadas]
+    for d in sobran:
+        print(os.path.relpath(d, RAIZ))
+        if args.borrar:
+            shutil.rmtree(d)
+    print(f'{len(sobran)} carpetas sin usar' + (', borradas' if args.borrar else ' (con --borrar se borran)'))
 
 
 def ronda(args):
@@ -1869,6 +1959,9 @@ def main():
     sub.add_parser('web').set_defaults(f=web)
     sub.add_parser('paginas').set_defaults(f=paginas)
     sub.add_parser('hoja').set_defaults(f=hoja)
+    b = sub.add_parser('limpiar')
+    b.add_argument('--borrar', action='store_true')
+    b.set_defaults(f=limpiar_medidas)
     args = ap.parse_args()
     args.f(args)
 

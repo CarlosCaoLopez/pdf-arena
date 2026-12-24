@@ -62,7 +62,7 @@ def main():
         name = entry['pdf']
         if entry['estado'] != 'ok' or any(step.get('uniforme') for step in entry['pasos']):
             continue
-        ppm = lab/f'out/medidas/asscii_{name}_p1.ppm'
+        ppm = lab/f'out/medidas/lectores/asscii/{entry["carpeta"]}/{name}_p1.ppm'
         local = lab/f'out/{name}.ppm'
         txt = lab/f'captures/{name}.txt'
         subprocess.run(['lectores/bin/asscii', f'out/singularidad_{name}.pdf',

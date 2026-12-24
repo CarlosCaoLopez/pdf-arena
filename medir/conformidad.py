@@ -112,42 +112,35 @@ def casillas_jbig2(prueba, semilla, img):
 
 
 def una(lector, prueba, objetivo, pdf, limite, semilla=None):
-    prefijo = os.path.join("/tmp", "conf_%s_%s" % (lector, prueba))
-    ppm = prefijo + "_p1.ppm"
-    try:
-        os.remove(ppm)
-    except OSError:
-        pass
-    cmd = arena.comando(lector, pdf, prefijo, [1])
-    if cmd is None:
-        return None
-    ctx = arena.contexto(cmd)
-    estado, senal, real, cpu, rss, stderr = estabilidad.ejecutar(cmd, limite)
-    dif, medio, clase, casillas = None, None, None, None
-    if estado in ("cierre", "cuelgue", "memoria"):
-        clase = estado
-    elif os.path.exists(ppm):
-        try:
-            img = arena.leer_ppm(ppm)
-            if objetivo is None:
-                todas = casillas_jbig2(prueba, semilla, img)
-                dif = round(max(d for _, d in todas), 2)
-                casillas = [sum(d <= UMBRAL_JBIG2 for _, d in todas), len(todas)]
-                clase = "bien" if casillas[0] == casillas[1] else "mal"
-            else:
-                medio = color_centro(img)
-                dif = float(np.abs(medio - np.array(objetivo, float)).mean())
-                clase = "bien" if dif <= UMBRAL else "mal"
-                medio = [round(float(x)) for x in medio]
-                dif = round(dif, 1)
-        except Exception:
+    with arena.carpeta_temporal(lector) as tmp:
+        prefijo = os.path.join(tmp, prueba)
+        ppm = prefijo + "_p1.ppm"
+        cmd = arena.comando(lector, pdf, prefijo, [1])
+        if cmd is None:
+            return None
+        ctx = arena.contexto(cmd)
+        estado, senal, real, cpu, rss, stderr = estabilidad.ejecutar(cmd, limite)
+        dif, medio, clase, casillas = None, None, None, None
+        if estado in ("cierre", "cuelgue", "memoria"):
+            clase = estado
+        elif os.path.exists(ppm):
+            try:
+                img = arena.leer_ppm(ppm)
+                if objetivo is None:
+                    todas = casillas_jbig2(prueba, semilla, img)
+                    dif = round(max(d for _, d in todas), 2)
+                    casillas = [sum(d <= UMBRAL_JBIG2 for _, d in todas), len(todas)]
+                    clase = "bien" if casillas[0] == casillas[1] else "mal"
+                else:
+                    medio = color_centro(img)
+                    dif = float(np.abs(medio - np.array(objetivo, float)).mean())
+                    clase = "bien" if dif <= UMBRAL else "mal"
+                    medio = [round(float(x)) for x in medio]
+                    dif = round(dif, 1)
+            except Exception:
+                clase = "sin_salida"
+        else:
             clase = "sin_salida"
-    else:
-        clase = "sin_salida"
-    try:
-        os.remove(ppm)
-    except OSError:
-        pass
     return {"fecha": datetime.datetime.now().isoformat(timespec="seconds"), "maquina": arena.maquina(),
             "lector": lector, "prueba": prueba, "semilla": semilla, "lado": arena.LADO, "limite": limite,
             "clase": clase, "dif": dif, **({"casillas": casillas} if casillas else {}),
