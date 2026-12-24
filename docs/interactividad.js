@@ -871,21 +871,21 @@ window.ARENA_INTERACTIVIDAD = {
    "dibujo": {}
   },
   "teseo": {
-   "inter": 0.75,
+   "inter": 0.9761,
    "ms": {
-    "scroll": 1.99,
-    "salto": 2.38,
-    "zoom": 8.35,
-    "gigante": 41793.93
+    "scroll": 1.36,
+    "salto": 1.75,
+    "zoom": 5.66,
+    "gigante": 435.78
    },
    "notas": {
     "scroll": 1.0,
     "salto": 1.0,
     "zoom": 1.0,
-    "gigante": 0.0
+    "gigante": 0.9046
    },
-   "abrir": 3.0,
-   "zoom1000": 2.39,
+   "abrir": 7.05,
+   "zoom1000": 1.74,
    "estados": {
     "scroll": "ok",
     "zoom": "ok",
