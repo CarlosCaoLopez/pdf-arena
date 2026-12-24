@@ -117,6 +117,8 @@ COLIBRI_COMMIT = '5025e3df3e21958245e183e1decd42b0b361fd6507b7a60a523b06ce68a6de
 FIUUBOOM_TAG = 'v0.1.0'
 # Etiqueta de H1st0ry PDF que se compila (ver compilar), commit 58f59ee; su binario `h1st0ry` ya es el adaptador.
 H1ST0RY_TAG = 'v0.1.1'
+# Etiqueta de COBOL PDF que se compila (ver compilar); su binario `cobolpdf` ya es el adaptador.
+COBOLPDF_TAG = 'v0.4.0'
 
 
 def cargo_bin():
@@ -500,6 +502,14 @@ def compilar(_args):
         ['rm', '-rf', dir_legio],
         ['git', 'clone', '-q', '--depth', '1', '--branch', LEGIO_TAG, 'https://github.com/CarlosCaoLopez/legio.git', dir_legio],
         ['cd', dir_legio], ['terceros/mupdf.sh', '.trabajo'], ['make'], ['cp', 'legio', os.path.join(BIN, 'legio')]])]))
+    # COBOL PDF: motor propio en COBOL. Se clona en la etiqueta fijada; terceros/gnucobol.sh baja GnuCOBOL 3.2 y GMP 6.3.0
+    # (SHA-256 fijados) y los compila dentro de esa carpeta. El binario lee de ella sus fuentes y tablas, así que no se mueve.
+    dir_cobolpdf = os.path.join(LECT, 'cobolpdf')
+    trabajos.append(('cobolpdf', ['sh', '-c', ' && '.join(shlex.join(c) for c in [
+        ['rm', '-rf', dir_cobolpdf],
+        ['git', 'clone', '-q', '--depth', '1', '--branch', COBOLPDF_TAG, 'https://github.com/ddmr2811/cobol-pdf.git', dir_cobolpdf],
+        ['cd', dir_cobolpdf], ['terceros/gnucobol.sh'], ['./compilar.sh'],
+        ['cp', 'build/cobolpdf', os.path.join(BIN, 'cobolpdf')]])]))
     for nombre, cmd in trabajos:
         r = subprocess.run(cmd, capture_output=True, text=True)
         print(f'{nombre}: {"ok" if r.returncode == 0 else "ERROR"}')
@@ -963,6 +973,7 @@ TEXTO_LECTORES = """\
 - **[Corchete](https://github.com/Gmarcoel/corchete)**: lector en Brainfuck, sin MuPDF ni PDFium: un generador en Python escribe el programa (2,5 GB), que lee el PDF, resuelve colores, fuentes y sombreados y dibuja la página, y un traductor propio lo pasa a C para ejecutarlo. Solo usa las ocho órdenes, pero no es Brainfuck puro: las multiplicaciones, las divisiones y parte de los accesos a memoria van como marcas (secuencias que en un intérprete corriente no calculan nada) que su traductor cambia por operaciones de C. El repositorio incluye el generador en Python, el Brainfuck sin comprimir en 48 trozos verificables con SHA-256 y el host. El host no analiza ni reescribe el PDF: lo pasa al motor, por la vía clásica si cabe o por rangos sobre el fichero original si es mayor. `construir.sh` monta y verifica los trozos, traduce el programa y compila el motor y el host. Se clona en el commit fijado en `medir/arena.py`.
 - **[Fiuu-Boom](https://github.com/javieratomic/fiuu-boom)** (de [javieratomic](https://github.com/javieratomic)): motor propio en RPG IV (MIT), el lenguaje de los AS/400, sin MuPDF ni PDFium y sin dependencias. Como no hay compilador de RPG para macOS, el repositorio trae el suyo: `rpgc.py` traduce a C un subconjunto de RPG IV en formato libre, y lo compila clang. Se clona en la etiqueta fijada en `medir/arena.py` y su binario ya es el adaptador. Descomprime, interpreta y dibuja con todos los núcleos, sin GPU ni JIT. Las rutas rápidas (contenidos enormes, recortes encadenados, puntos en masa, mosaicos anidados, grupos repetidos, funciones PostScript con pasos repetidos y rondas modulares) comprueban sus condiciones con lo que hay en el PDF y, si no se cumplen, siguen el camino general. Abandona con un error si una página pasa de 35 s de reloj y 15 de CPU. Lleva dentro los CMaps y la lista de glifos de Adobe (BSD-3-Clause) y las codificaciones de Symbol y ZapfDingbats de pdf.js (Apache-2.0).
 - **[H1st0ry PDF](https://github.com/felipe9962/h1st0ry-pdf)** (MIT o Apache-2.0): motor propio en Rust, escrito desde la especificación, sin MuPDF ni PDFium y sin dependencias (solo la biblioteca estándar): analizador, Deflate, intérprete, fuentes (Type 1, CFF, TrueType, Type 3), imágenes (JPEG, JPEG 2000, JBIG2, CCITT), color, sombreados, transparencia y rasterizador por área cubierta. Cargo lo descarga de su repositorio en la etiqueta fijada en `medir/arena.py` y lo compila; su binario `h1st0ry` ya es el adaptador. Dibuja con todos los núcleos: descomprime y lee a trozos los flujos Deflate enormes mientras dibuja, y reparte la página en bandas. Lo que queda muy por debajo del píxel (trazos, glifos, mosaicos) lo integra como tinta. Compila las funciones PostScript (tipo 4) a un núcleo vectorial (NEON en ARM64, AVX2 en x86-64). Mide mientras dibuja cuántos bordes distintos caen en los mismos píxeles y, si son muchos y la página es rápida, la repite a 4 × 4 y la reduce (como mucho 20 s entre los dos pases; si no llega, se queda con el primero). Las 14 fuentes estándar sin incrustar las dibuja con TeX Gyre, que lleva dentro.
+- **[COBOL PDF](https://github.com/ddmr2811/cobol-pdf)** (de ddmr2811): motor propio en COBOL (AGPL-3.0), sin MuPDF ni PDFium ni bibliotecas de compresión, imagen, fuentes o cifrado. Se clona en la etiqueta fijada en `medir/arena.py`; su `terceros/gnucobol.sh` baja GnuCOBOL 3.2 y GMP 6.3.0, comprueba su SHA-256 y los compila en su carpeta. Su binario `cobolpdf` ya es el adaptador. Reparte las páginas pesadas entre los núcleos con procesos. Los mosaicos repetidos a menos de unos pocos píxeles los pinta con su color medio, y los grupos pequeños que se repiten muchas veces los dibuja una vez y los pega reducidos. Incluye fuentes libres (Liberation, DejaVu y Droid Sans Fallback) y los CMap de Adobe.
 - **ASSCII** (de [@LarryWalters_](https://x.com/LarryWalters_)): lector de broma en C, sobre MuPDF 1.28.7, en `medir/adaptadores/asscii/`. MuPDF interpreta la página y un dispositivo propio la convierte en 80 × 40 caracteres ASCII con dos colores ANSI 256 cada uno; nunca la rasteriza. Para la arena, cada carácter se dibuja con su glifo de 8 × 8 y se amplía a 1000 px, así que todas sus pruebas salen N/A: es arte ASCII, no una imagen de la página.
 """
 

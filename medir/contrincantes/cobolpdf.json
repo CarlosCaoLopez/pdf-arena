@@ -1,0 +1,8 @@
+{
+  "id": "cobolpdf",
+  "orden": 99,
+  "nota": "motor propio en COBOL",
+  "autor": "ddmr2811",
+  "repo": "https://github.com/ddmr2811/cobol-pdf",
+  "comando": "estandar"
+}
