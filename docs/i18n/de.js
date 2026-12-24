@@ -328,6 +328,7 @@
       centollo: "Eigene Rust-Engine mit CPU-Rasterung",
       tinta: "minimalistischer Rust-Viewer, eigene Engine und MuPDF",
       teseo: "eigene Engine in Rust, null Abhängigkeiten",
+      h1st0ry: "eigene Engine in Rust, null Abhängigkeiten",
       gopdf: "eigene Engine in reinem Go, kein cgo",
       zigzagpdf: "eigene Engine in Zig",
       legio: "eigene Engine in C, mit MuPDF als Reserve",

@@ -328,6 +328,7 @@
       centollo: "motor Rust próprio com rasterização em CPU",
       tinta: "visualizador minimalista em Rust, motor próprio e MuPDF",
       teseo: "motor caseiro em Rust, zero dependências",
+      h1st0ry: "motor caseiro em Rust, zero dependências",
       gopdf: "motor caseiro em Go puro, sem cgo",
       zigzagpdf: "motor próprio em Zig",
       legio: "motor próprio em C, com o MuPDF de reserva",

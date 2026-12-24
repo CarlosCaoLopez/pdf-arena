@@ -326,6 +326,7 @@
       centollo: '自研 Rust 引擎，CPU 光栅化',
       tinta: 'Rust 极简阅读器，自研引擎加 MuPDF',
       teseo: 'Rust 自研引擎，零依赖',
+      h1st0ry: 'Rust 自研引擎，零依赖',
       gopdf: '纯 Go 自研引擎，不用 cgo',
       zigzagpdf: 'Zig 自研引擎',
       legio: "自研 C 引擎，MuPDF 作后备",

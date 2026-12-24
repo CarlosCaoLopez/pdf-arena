@@ -328,6 +328,7 @@
       centollo: "moteur Rust sur mesure avec rastérisation CPU",
       tinta: "visionneur Rust minimaliste, moteur maison et MuPDF",
       teseo: "moteur maison en Rust, zéro dépendance",
+      h1st0ry: "moteur maison en Rust, zéro dépendance",
       gopdf: "moteur maison en Go pur, sans cgo",
       zigzagpdf: "moteur maison en Zig",
       legio: "moteur maison en C, MuPDF en réserve",
