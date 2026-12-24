@@ -545,8 +545,20 @@ def contexto(cmd=None):
 _HUELLAS = {}
 
 
+def sin_proteger():
+    """Las carpetas de trabajo que Spotlight indexaría. macOS solo se salta las que acaban en `.noindex`, así que cada una
+    tiene que ser un enlace a otra con ese nombre."""
+    if sys.platform != 'darwin':
+        return []
+    carpetas = [os.path.join(RAIZ, d) for d in ('out', 'lectores', 'lectores-asan')] + [os.path.join(MEDIR, 'node_modules')]
+    return [os.path.relpath(c, RAIZ) for c in carpetas if os.path.isdir(c) and not os.path.realpath(c).endswith('.noindex')]
+
+
 def avisar_carga():
-    """Antes de empezar a medir: avisa si la máquina ya está ocupada con otra cosa."""
+    """Antes de empezar a medir: avisa si la máquina ya está ocupada con otra cosa, o si lo va a estar por Spotlight."""
+    for c in sin_proteger():
+        print(f'OJO: Spotlight indexa {c}/ y puede cargar la máquina mientras se mide. Para que no la toque: '
+              f'mv {c} {c}.noindex && ln -s {os.path.basename(c)}.noindex {c}', file=sys.stderr, flush=True)
     carga = os.getloadavg()[0]
     if carga > CARGA_ALTA * os.cpu_count():
         print(f'OJO: la máquina está cargada (media de {carga:.1f} con {os.cpu_count()} núcleos): los tiempos no van a '
