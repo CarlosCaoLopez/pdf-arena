@@ -11,7 +11,7 @@ cmake_minimum_required(VERSION 3.25)
 project(arena_parrocha CXX)
 
 set(PARROCHA_GIT https://github.com/jesus-seijas-sp/parrocha.git CACHE STRING "Repositorio de parrocha")
-set(PARROCHA_REF v0.1.12 CACHE STRING "Etiqueta o commit de parrocha")
+set(PARROCHA_REF v0.1.13 CACHE STRING "Etiqueta o commit de parrocha")
 set(PARROCHA_FUENTE "" CACHE PATH "Código local de parrocha (en lugar de descargarlo)")
 
 include(FetchContent)
