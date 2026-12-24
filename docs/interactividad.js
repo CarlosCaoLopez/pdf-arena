@@ -279,6 +279,13 @@ window.ARENA_INTERACTIVIDAD = {
    "emoji": null
   },
   {
+   "id": "cobolpdf",
+   "nombre": "COBOL PDF 0.4.0",
+   "nota": "motor propio en COBOL",
+   "autor": "ddmr2811",
+   "emoji": null
+  },
+  {
    "id": "colibri",
    "nombre": "Colibrí 1.2.2",
    "nota": "motor propio en Rust, sin dependencias",
@@ -1146,6 +1153,29 @@ window.ARENA_INTERACTIVIDAD = {
      "motivo": "La manzana más grande no sale con sus guiones en su sitio (bien en 0 de 52 tramos): no hace caso del patrón de guiones o deforma los lados"
     }
    }
+  },
+  "cobolpdf": {
+   "inter": 0.579,
+   "ms": {
+    "scroll": 9.67,
+    "salto": 9.68,
+    "zoom": 29.67,
+    "gigante": 33608.87
+   },
+   "notas": {
+    "scroll": 0.5104,
+    "salto": 1.0,
+    "zoom": 0.8055,
+    "gigante": 0.0
+   },
+   "abrir": 7.04,
+   "zoom1000": 9.68,
+   "estados": {
+    "scroll": "ok",
+    "zoom": "ok",
+    "gigante": "ok"
+   },
+   "dibujo": {}
   },
   "colibri": {
    "inter": 0.8489,

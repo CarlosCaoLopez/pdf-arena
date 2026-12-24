@@ -58,5 +58,6 @@
  "thorpedf:infinito:982335": "Falta el rótulo de la página («Pagina k de 1000000») y las rosetas salen borrosas",
  "thorpedf:infinito:999999": "Falta el rótulo de la página («Pagina k de 1000000») y las rosetas salen borrosas",
  "zigzagpdf:ovillo:1": "Sale una mancha maciza en un lado de la figura, que es simétrica: con unas semillas pasa y con otras no",
- "h1st0ry:malla:1": "Solo dibuja el 44 % de los triángulos (su tope es de 8 millones y la malla tiene 18): falta la parte de arriba"
+ "h1st0ry:malla:1": "Solo dibuja el 44 % de los triángulos (su tope es de 8 millones y la malla tiene 18): falta la parte de arriba",
+ "cobolpdf:abismo:1": "Le falta parte del plano en la mitad de abajo: al llegar a 12 millones de bordes deja de añadir más, sin avisar"
 }
