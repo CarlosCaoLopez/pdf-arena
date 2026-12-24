@@ -217,6 +217,8 @@ Los monstruos, la conformidad y la estabilidad los escribimos nosotros, así que
 
 Cuando el usuario pasa un PR con un lector (o una versión nueva de uno) y dice "ya sabes lo que hacer", son estos pasos, en este orden. Se le habla en español también entre llamada y llamada.
 
+**Los PRs, de uno en uno** (pedido por el usuario, varias veces, el 24-12-2026): se coge uno, se revisa, se mide, se mezcla y se publica en la web, y solo entonces se empieza el siguiente. Nunca por tandas ni esperando a los demás. Lo que afecte a todos (casos hostiles nuevos, medir a los demás lectores) va después, en su propio commit. Si uno tiene un problema serio, se salta y se avisa.
+
 1. **Leer el PR sin tocarlo**: `gh pr view N` (y `--json files,commits`). `gh` es solo para leer: nunca comentar, fusionar, cerrar ni cambiar nada con él; lo que se publica va por git con SSH.
 2. **Traer el código**: `git fetch origin pull/N/head:prN` y mirar `git diff main...prN`. El PR puede ser anterior a lectores o monstruos ya fusionados: prever conflictos en `arena.py` solo en lo que sigue compartido, la receta de `compilar()` y el punto de `TEXTO_LECTORES` (los metadatos del lector van ahora en su propio `medir/contrincantes/<id>.json`, que no choca; ver `.gitattributes` y la Estructura). Mirar quién firma los commits (`git log --format="%an <%ae>" main..prN`) y qué usuario pone en `AUTORES`: un agente que lea este fichero en un clon puede firmar como devruso (pasó en el PR n.º 24).
 3. **Si el motor vive en otro repositorio** (CMake `FetchContent`, `cargo install --git`...): clonarlo en un directorio temporal propio, vacío, fuera del repo, y comprobar que la etiqueta fijada apunta al commit que dice el PR. Ver la historia, los autores, el tamaño y si trae binarios.
