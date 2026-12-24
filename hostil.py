@@ -60,6 +60,7 @@ def tamanos(semilla):
         "puntos_grosor": {"n": mas(1000000)},
         "diccionario_ancho": {"n": mas(400000)},
         "fuentes_alias": {"n_w": mas(250000), "n_tf": mas(1000000)},
+        "trailer_miles": {"n": mas(300000)},
     }
 
 # --------------------------------------------------------------------------------------------- utilidades
@@ -947,6 +948,77 @@ def ps4_ramas(n=64):
                       + b"} if " * n + b"dup }")
 
 
+def predictor_colores():
+    """Imagen Flate de un píxel de ancho en gris con /Predictor 2 y /Colors 32: el predictor dice que cada píxel son 32
+    bytes y la fila solo tiene uno. Quien resta sin mirarlo recorre la memoria entera (ZigZagPdf, image.zig: `next`)."""
+    o = pagina_simple(b"q 500 0 0 500 0 0 cm /Im Do Q", recursos=b"/XObject << /Im 5 0 R >>")
+    o[5] = flujo(zlib.compress(b"\x80" * 64), b"/Type /XObject /Subtype /Image /Width 1 /Height 64 /BitsPerComponent 8 "
+                 b"/ColorSpace /DeviceGray /Filter /FlateDecode /DecodeParms << /Predictor 2 /Colors 32 "
+                 b"/BitsPerComponent 8 /Columns 1 >> ")
+    return ensamblar(o, 1)
+
+
+def guion_nulo():
+    """PDF válido: una línea con guiones de 7,5e-13 unidades bajo una matriz de 10^10. Quien da por gastado un guion que
+    mide menos que su tolerancia no avanza nunca (BoquitaPDF, pgb_rast.c). Lo correcto: una línea fina."""
+    return ensamblar(pagina_simple(b"0 250 500 1 re f q 10000000000 0 0 10000000000 0 100 cm 1 J 0.00000000005 w "
+                                   b"[0.00000000000075] 0 d 0 0 m 0.00000001 0 l S Q"), 1)
+
+
+def guion_absurdo():
+    """PDF válido: una línea de guiones de medio punto que va de -10^16 a 10^16: tan lejos que sumar un guion a la posición
+    no la cambia. Quien no recorta la línea antes de partirla ni avanza ni acaba (H1st0ry PDF 0.1.1, stroke.rs)."""
+    return ensamblar(pagina_simple(b"0 0 1 rg 50 50 100 100 re f 2 w [0.5 0.5] 0 d -10000000000000000 250 m "
+                                   b"10000000000000000 250 l S"), 1)
+
+
+def _con_xref(objetos, subsecciones):
+    """`ensamblar`, pero con las subsecciones de la xref dadas por fuera, detrás de una por objeto."""
+    out = bytearray(HEADER)
+    tabla = b"xref\n0 1\n0000000000 65535 f \n"
+    for num in sorted(objetos):
+        tabla += b"%d 1\n%010d 00000 n \n" % (num, len(out))
+        out += b"%d 0 obj\n%s\nendobj\n" % (num, objetos[num])
+    pos = len(out)
+    out += tabla + subsecciones + b"trailer\n<< /Size 4294967292 /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % pos
+    return bytes(out)
+
+
+def xref_salto():
+    """xref clásica con treinta subsecciones, la última con el objeto 4.294.967.290. Quien reserva una casilla por número
+    hasta el más alto pide 69 GB (H1st0ry PDF 0.1.1, doc.rs: `read_xref_chain`)."""
+    o = pagina_simple(b"0 0 1 rg 50 50 400 400 re f")
+    sueltas = b"".join(b"%d 1\n%010d 00000 n \n" % (10 + 2 * k, 15) for k in range(25))
+    return _con_xref(o, sueltas + b"4294967290 1\n0000000015 00000 n \n")
+
+
+def arbol_ciclo_ancho():
+    """El árbol de páginas en ciclo de `arbol_ciclo`, con una xref que dice tener 4.294 millones de objetos. Quien corta los
+    ciclos al dar tantas vueltas como objetos hay no los corta (H1st0ry PDF 0.1.1, doc.rs: `page`)."""
+    o = pagina_simple(b"0 0 1 rg 50 50 400 400 re f")
+    o[2] = b"<< /Type /Pages /Kids [2 0 R] /Count 1 >>"
+    return _con_xref(o, b"4294967290 1\n0000000015 00000 n \n")
+
+
+def capas_ciclo():
+    """Contenido opcional cuya expresión de visibilidad (/VE) se contiene a sí misma ocho veces: con un tope de
+    profundidad pero no de visitas, son 8^16 evaluaciones (H1st0ry PDF 0.1.1, interp.rs: `Layers::expression`)."""
+    o = pagina_simple(b"/OC /X BDC 0 0 1 rg 50 50 400 400 re f EMC", recursos=b"/Properties << /X 5 0 R >>")
+    o[1] = (b"<< /Type /Catalog /Pages 2 0 R /OCProperties << /OCGs [6 0 R] /D << /BaseState /ON /Order [6 0 R] >> >> >>")
+    o[5] = b"<< /Type /OCMD /OCGs [6 0 R] /VE 7 0 R >>"
+    o[6] = b"<< /Type /OCG /Name (Capa) >>"
+    o[7] = b"[/And" + b" 7 0 R" * 8 + b"]"
+    return ensamblar(o, 1)
+
+
+def trailer_miles(n=300000):
+    """Fichero sin xref válida y con 300.000 `trailer(`: cada uno abre una cadena que no se cierra. Quien al reconstruir la
+    xref lee cada tráiler hasta el final trabaja n^2 (H1st0ry PDF 0.1.1, doc.rs: `build_repair`)."""
+    pdf = ensamblar(pagina_simple(b"0 0 1 rg 50 50 400 400 re f"), 1)
+    corte = pdf.index(b"xref\n0 ")
+    return pdf[:corte] + b"trailer(\n" * n + b"\nstartxref\n999999999999\n%%EOF\n"
+
+
 CASOS = {
     "arbol_ciclo":        ("estructura",   "El árbol de páginas se contiene a sí mismo (ciclo en /Kids).", arbol_ciclo),
     "arbol_hondo":        ("estructura",   "Árbol de páginas degenerado de 50.000 niveles (desborde de pila).", arbol_hondo),
@@ -1006,6 +1078,13 @@ CASOS = {
     "espacio_propio":     ("imagen",       "Espacio de color que es una lista con una referencia a sí misma (recursión; Fiuu-Boom).", espacio_propio),
     "objstm_propio":      ("estructura",   "Object stream que guarda dentro el número de objetos que contiene (recursión; Fiuu-Boom).", objstm_propio),
     "ps4_ramas":          ("interprete",   "Función tipo 4 válida con 64 `if` anidados que parten cada tanda de píxeles (pila de un hilo; Fiuu-Boom).", ps4_ramas),
+    "predictor_colores":  ("imagen",       "Imagen de un píxel de ancho cuyo predictor TIFF dice tener 32 colores (escritura fuera de la fila; ZigZagPdf).", predictor_colores),
+    "guion_nulo":         ("interprete",   "PDF válido: guiones de 7,5e-13 unidades bajo una matriz de 10^10 (bucle que no avanza; BoquitaPDF).", guion_nulo),
+    "guion_absurdo":      ("interprete",   "PDF válido: una línea de guiones de medio punto que va de -10^16 a 10^16 (bucle que no avanza; H1st0ry PDF).", guion_absurdo),
+    "xref_salto":         ("estructura",   "xref con treinta subsecciones, la última con el objeto 4.294.967.290 (reserva por el número más alto; H1st0ry PDF).", xref_salto),
+    "arbol_ciclo_ancho":  ("estructura",   "Árbol de páginas en ciclo con una xref de 4.294 millones de objetos (ciclo cortado por el tamaño de la xref; H1st0ry PDF).", arbol_ciclo_ancho),
+    "capas_ciclo":        ("estructura",   "Expresión de visibilidad de una capa que se contiene ocho veces a sí misma (8^16 evaluaciones; H1st0ry PDF).", capas_ciclo),
+    "trailer_miles":      ("estructura",   "Fichero sin xref con 300.000 `trailer(` sin cerrar (reconstrucción cuadrática; H1st0ry PDF).", trailer_miles),
 }
 
 

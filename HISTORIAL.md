@@ -344,3 +344,11 @@ Hasta ese día, el dibujo de cada lector y monstruo era un único fichero, `out/
 - **Lo que se hizo.** Una carpeta por medición que no se repite, y en cada línea de resultados, la carpeta y la huella (SHA-256) de cada dibujo. La web comprueba las dos antes de tocar `docs/`. Además se para si a un lector le faltan pruebas (medir una sola con otra semilla hacía desaparecer las demás) o si sus monstruos son de dos programas distintos.
 - **Entre ejes solo se podría avisar**: la huella cambia al recompilar la misma versión (el Centollo 1.4.0 tiene dos), así que no sirve para exigir que los siete ejes sean del mismo programa.
 - **Comprobación.** De los 449 dibujos publicados, 443 se escribieron en la medición de su línea, y seis (MuPDF y PDFium, ronda 524751867) se habían vuelto a dibujar al día siguiente con la misma semilla. Se llevaron todos a su carpeta y la web regenerada salió idéntica byte a byte, los seis incluidos.
+
+## Siete casos hostiles más (24-12-2026)
+
+Nacidos de revisar los PRs n.º 69 a 73: `predictor_colores` (ZigZagPdf: el predictor TIFF resta fuera de la fila), `guion_nulo` (BoquitaPDF), `guion_absurdo`, `xref_salto`, `arbol_ciclo_ancho`, `capas_ciclo` y `trailer_miles` (los cinco de H1st0ry PDF). Son ya 65. Cada uno lo aguantan al menos cuatro motores maduros.
+
+- **Los que más tiran**: `trailer_miles` (300.000 `trailer(` sin cerrar; cuelga a 12, Poppler y Xpdf incluidos), `capas_ciclo` (una expresión de visibilidad que se contiene a sí misma; 11, entre ellos PDFium, pdf.js, Poppler y Xpdf) y `guion_absurdo` (10; entre ellos Poppler, Ghostscript y SumatraPDF). Los otros cuatro solo tiran a uno o dos cada uno.
+- **De los cinco lectores revisados**, Teseo y Solstice aguantan los 65; ZigZagPdf, 63; BoquitaPDF, 62, y H1st0ry PDF, 60.
+- **Probados y descartados**: contenidos repetidos, un grafo de funciones, guiones fuera de la página, millones de caracteres, JBIG2 enormes, JPEG de dos componentes, miles de sombreados y un `/Encrypt` dentro de un object stream.
