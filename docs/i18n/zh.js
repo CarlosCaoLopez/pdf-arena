@@ -552,7 +552,7 @@
       pdfkit: "在 fase_guion（相位长达 36 位数字的虚线）上卡死，在 longitud_cadena（6 万个流，每个的 /Length 都指向下一个）上崩溃。",
       legio: "扛住 58 个用例中的 56 个，开着 ASan 和 UBSan 也一样，fuzzing 两种方式都是 150/150。在专门针对它的两个用例上卡死：ps4_negada（化简 Type 4 函数时把变号推进每个加数，却不记住已经算过的：开销指数爆炸，funcion.c）和 puntos_grosor（只保留最后一种线宽的点形状，每次切换都重做，puntos.c）。它内部的 280 秒期限只管后备的 MuPDF。审查中发现、但没有单独用例的：/Contents 里有大约两万个小流时，它会悄悄丢掉一部分内容。",
       colibri: "v1.2.2 扛住全部 58 个用例，fuzzing 150/150。在专门针对它的 union_enorme 上，1.2.1 把圆弧分成无穷多段，占用约 10 GB；1.2.2 限制了线宽，几毫秒就完成。它还给复合字形和 object stream 链加了上限，这两点是上次审查时记录的。它的适配器仍会在 42 秒或 16 GB 时自行放弃，低于竞技场的限制，但没有用例依赖这一点。",
-      solstice: "v0.2.1 扛住 58 个用例中的 55 个，fuzzing 150/150，并修好了 0.1.0 的问题：guion_lejano、longitud_cadena，以及页面大小不同时写到缓冲区之外。从它的审查中得出的六个用例里，它倒在三个上：jbig2_ciclo（JBIG2 全局数据把自己当作全局数据，doc.rs）和 seac_ciclo（由自身组成的字形，cff.rs）让它栈溢出，mascara_negativa（-1 × -1 的蒙版，content.rs）让它卡死。另外三个以 Rust panic 结束，算作干净的报错。",
+      solstice: "v0.2.3（PR #72）58 个用例全部扛住，fuzzing 150/150，v0.2.1 倒下的三个也修好了：jbig2_ciclo、seac_ciclo 和 mascara_negativa。在用例集之外验证过：一张巨大的双分量 JPEG 会以 Rust panic 收场，这算干净的报错。只在代码里读到、没有用例的：并行解压时，内存上限是按块算的，不是按页面算的（flate.rs:2984）。",
       fiuuboom: "fuzzing 全部扛住（150/150，开着 ASan 和 UBSan 也一样），58 个用例中扛住 51 个（不开 ASan 是 55 个）。它倒在从它的审查中得出的五个用例上：jpx_componentes（把 /Decode 写进只容得下 32 个分量的数组；imagen.rpgle）、funciones_lista（先写完输出才检查函数有几个输出；color.rpgle）、espacio_propio 和 objstm_propio（无限递归；color.rpgle 和 xref.rpgle），以及 ps4_ramas，这是个合法的 PDF（每个 `if` 都在线程栈上存一整批像素；ps.rpgle）。开着 ASan 时，它还在 ccitt_tramos_cero 上写到缓冲区之外（codecs.rpgle），在 malla_fila_enorme 上对空指针做加法。",
     },
 
