@@ -308,12 +308,12 @@ window.ARENA = {
   },
   {
    "id": "solstice",
-   "nombre": "Solstice 0.2.3",
+   "nombre": "Solstice 0.2.4",
    "nota": "motor propio en Rust, sin dependencias",
    "autor": "cavearr",
    "repo": "https://github.com/cavearr/solstice-pdf",
    "emoji": null,
-   "semilla": 370537391
+   "semilla": 887166296
   },
   {
    "id": "corchete",
@@ -374,7 +374,7 @@ window.ARENA = {
   {
    "id": "fractal",
    "fichero": "singularidad_fractal.pdf",
-   "peso": 22317,
+   "peso": 22074,
    "descripcion": "11 niveles de Form XObjects anidados: 48,8 millones de rosetas, 29.000 millones de curvas Bézier y 12 millones de grupos de transparencia, con modos de fusión, máscaras suaves y un sombreado con función PostScript que se evalúa por píxel. En una esquina, la hoja del fractal va dibujada una vez en grande sobre un cuadro blanco: tiene que salir nítida, como la calculada; quien guarda cada forma en una textura pequeña y la amplía la saca borrosa. La página entera tiene respuesta calculada (cada nivel compuesto con las fórmulas de fusión del estándar), que cuenta para la Fidelidad.",
    "sesiones": [
     {
@@ -389,7 +389,7 @@ window.ARENA = {
   {
    "id": "gigapixel",
    "fichero": "singularidad_gigapixel.pdf",
-   "peso": 2250013866,
+   "peso": 2149945738,
    "descripcion": "Una imagen RGB de 46.341 × 46.341 px: más de 2^31 píxeles (desborda contadores de 32 bits), 6 GB sin comprimir. Va con margen y con piezas lisas encima: hay que leer el contenido de la página, no basta con estirar la imagen. Dentro de la imagen hay una zona de ajedrez de un píxel, que reducida promediando sale lisa; la respuesta calculada (reducción con filtro de caja) cuenta para la Fidelidad. Las filas llevan predictor PNG, cada una con uno de sus cinco filtros, como las de cualquier exportador.",
    "sesiones": [
     {
@@ -404,7 +404,7 @@ window.ARENA = {
   {
    "id": "abismo",
    "fichero": "singularidad_abismo.pdf",
-   "peso": 125692793,
+   "peso": 124872321,
    "descripcion": "Una página de 381 km × 381 km (<code>/UserUnit 75000</code>, el máximo de la especificación). Plano urbano en quadtree con detalle a todos los niveles de zoom: 1,4 millones de manzanas en un único path, 1 millón de edificios y 1,4 millones de rótulos. Una cadena de zoom baja hasta celdas de ~0,1 mm, donde la precisión float32 deja de servir. Las manzanas grandes llevan los lados como curvas de Bézier rectas (<code>v</code>, <code>y</code>) y las tres primeras capas van con guiones. Los rótulos van en Noto Sans, incrustada en el PDF, y encima hay un cuadro testigo de texto: un glifo grande que solo tiene esa fuente y celdas de letra de 1,6 px cuyo tono exacto sale del área de sus glifos. Y el plano entero va girado unos grados: no hay ni una línea horizontal ni vertical a la que agarrarse.",
    "sesiones": [
     {
@@ -419,7 +419,7 @@ window.ARENA = {
   {
    "id": "malla",
    "fichero": "singularidad_malla.pdf",
-   "peso": 117132518,
+   "peso": 117957820,
    "descripcion": "36 millones de triángulos en dos sombreados de malla de Gouraud plegados sobre sí mismos; uno sirve además de máscara de luminancia del otro.",
    "sesiones": [
     {
@@ -434,7 +434,7 @@ window.ARENA = {
   {
    "id": "infinito",
    "fichero": "singularidad_infinito.pdf",
-   "peso": 339463642,
+   "peso": 337028908,
    "descripcion": "1.000.000 de páginas en un laberinto: árbol de páginas de 1.000.000 de niveles de profundidad, diccionarios comprimidos en object streams repartidos al azar, <code>/MediaBox</code>, <code>/Rotate</code> y <code>/Resources</code> heredados de nodos lejanos, un fractal distinto en cada página, tamaños de 30 × 30 pt a 381 km y 1.000.000 de marcadores. El rótulo de cada página va en Noto Sans incrustada, y cada página medida tiene respuesta calculada (con su caja, su giro heredado y su fractal), que cuenta para la Fidelidad.",
    "sesiones": [
     {
@@ -463,7 +463,7 @@ window.ARENA = {
   {
    "id": "babel",
    "fichero": "singularidad_babel.pdf",
-   "peso": 62569,
+   "peso": 62982,
    "descripcion": "Patrones de mosaico dentro de patrones de mosaico, 42 niveles: 10^84 celdas, más que átomos hay en el universo observable. Las últimas son más pequeñas que la longitud de Planck. Cada nivel usa dos patrones del siguiente, así que dibujar una sola celda de cada uno tampoco te salva: son 2^42 caminos. El patrón llena un cuadro con un agujero, y encima hay piezas lisas. Cada celda lleva una torre de cajas, un disco y un triángulo.",
    "sesiones": [
     {
@@ -485,7 +485,7 @@ window.ARENA = {
   {
    "id": "oraculo",
    "fichero": "singularidad_oraculo.pdf",
-   "peso": 14748,
+   "peso": 16268,
    "descripcion": "Un conjunto de Mandelbrot que calcula el propio PDF: una función PostScript sin bucles, con 10.000 iteraciones desenrolladas (más de 410.000 operadores), que se evalúa en cada píxel y otra vez con cada zoom. No es el de los libros: en cada ronda la fórmula lleva otro coeficiente y un valor absoluto metido por medio, así que un atajo hecho para z² + c no sirve de nada.",
    "sesiones": [
     {
@@ -500,7 +500,7 @@ window.ARENA = {
   {
    "id": "firmamento",
    "fichero": "singularidad_firmamento.pdf",
-   "peso": 20523,
+   "peso": 21973,
    "descripcion": "El oráculo encuadrado en su cardioide, con una retícula de trampas diminutas que solo se activan pasadas 400 iteraciones: la órbita que cae en una sale de color. Dentro del negro aparece un cielo de estrellas de uno o dos píxeles. Quien rellene un bloque porque todo su borde llega al tope de iteraciones, en vez de calcular cada píxel, se queda sin estrellas. La fórmula tampoco es la del Mandelbrot: cambia en cada ronda, como la del oráculo.",
    "sesiones": [
     {
@@ -515,7 +515,7 @@ window.ARENA = {
   {
    "id": "enigma",
    "fichero": "singularidad_enigma.pdf",
-   "peso": 517595,
+   "peso": 503511,
    "descripcion": "Cada píxel cifra sus coordenadas con 100.000 rondas de una red de Feistel, con una clave distinta en cada ronda: (x, y) → (y, (x + f(y) + k) mod p), con un primo p que cambia con la semilla y una f que, según la ronda, es y² o un múltiplo de y. Solo enteros por debajo de 2^24, así que la respuesta es exacta incluso en float32. No hay ciclos que detectar, ni bloques repetidos que enrollar, ni parecido entre vecinos que interpolar: el dibujo es ruido, y hay que calcularlo entero. Un solo error en una ronda y el píxel sale de otro color. La segunda mitad de las rondas cambia de idioma: suma o <code>xor</code>, y se queda con doce bits, a ratos con <code>mod</code> y a ratos con <code>and</code>.",
    "sesiones": [
     {
@@ -530,7 +530,7 @@ window.ARENA = {
   {
    "id": "guiones",
    "fichero": "singularidad_guiones.pdf",
-   "peso": 32756,
+   "peso": 33312,
    "descripcion": "999 líneas discontinuas con guiones de una millonésima de punto: 10^13 guiones. La proporción de guion y hueco cambia de una línea a otra y forma un dibujo; quien pinte la línea continua lo pierde. En una esquina, encima de todo, unos guiones grandes, de 1 a 5 px, tienen que salir en su sitio: pintar solo la proporción de guion no basta.",
    "sesiones": [
     {
@@ -545,7 +545,7 @@ window.ARENA = {
   {
    "id": "ovillo",
    "fichero": "singularidad_ovillo.pdf",
-   "peso": 11526560,
+   "peso": 11461296,
    "descripcion": "Un único path relleno con 1.000.002 aristas que cruzan la página de lado a lado y se cortan entre sí: 333.334 agujas mucho más finas que un píxel. En dos esquinas hay dos cuadros testigo de tiras de un píxel: uno de tiras que se tocan, que tiene que salir macizo, y otro con una columna sí y otra no. Quien estime la cobertura sin mirar dónde caen las agujas no los saca. En una tercera esquina, un cuadro de agujas como las del ovillo que se solapan un poco: tiene que salir macizo, y el modelo de cobertura al azar lo deja claro. Y una de cada ocho agujas está escrita seis veces, como las líneas repetidas de tantos planos: pintar lo mismo dos veces es pintarlo una, y quien suma áreas se pasa de oscuro.",
    "sesiones": [
     {
@@ -560,7 +560,7 @@ window.ARENA = {
   {
    "id": "cebolla",
    "fichero": "singularidad_cebolla.pdf",
-   "peso": 13564513,
+   "peso": 13634573,
    "descripcion": "100.000 recortes seguidos, sin <code>q</code> ni <code>Q</code> entre ellos: el recorte es la intersección de todos los anteriores. Después de cada uno se pinta la página entera de otro color, que solo cae en lo que queda. Quien guarde una máscara por recorte necesita terabytes; quien los vuelva a intersecar todos para cada relleno, 10^10 pruebas. La mitad de las vueltas son círculos; la otra mitad, estrellas de ocho puntas que van girando.",
    "sesiones": [
     {
@@ -575,7 +575,7 @@ window.ARENA = {
   {
    "id": "helipuerto",
    "fichero": "singularidad_helipuerto.pdf",
-   "peso": 162660959,
+   "peso": 152337481,
    "descripcion": "Nacido de un plano real de un helipuerto exportado con AutoCAD: las zonas rellenas se dibujan como 22 millones de puntos sueltos, cada uno un trazo de longitud cero (<code>x y m x y l S</code>) con remate redondo, que según la especificación pinta un disco. Quien no dibuje el trazo de longitud cero deja la página en blanco; lo demás es rasterizar millones de puntos diminutos sin morir en el intento. Y para que no baste con saberse ese truco, en algunas filas los puntos son segmentos de 0,006 px, y en otras, cuadraditos rellenos.",
    "sesiones": [
     {
@@ -8439,45 +8439,45 @@ window.ARENA = {
   },
   "solstice:fractal:portada": {
    "clase": "ok",
-   "pagina": 0.171791,
+   "pagina": 0.443483,
    "motivo": null,
    "clase_abrir": "ok",
-   "abrir": 0.000638,
+   "abrir": 0.000517,
    "motivo_abrir": null,
-   "cpu": 0.493,
-   "rss_mb": 82.2,
+   "cpu": 1.155,
+   "rss_mb": 233.6,
    "cortado": false,
    "limite": 90,
    "fecha": "2026-12-24",
-   "dif": 1.289,
+   "dif": 0.978,
    "imagen": "img/solstice_fractal_p1.webp",
-   "referencia": "img/referencia_fractal_p1_370537391.webp"
+   "referencia": "img/referencia_fractal_p1_887166296.webp"
   },
   "solstice:gigapixel:portada": {
    "clase": "ok",
-   "pagina": 8.155319,
+   "pagina": 8.028731,
    "motivo": null,
    "clase_abrir": "ok",
-   "abrir": 0.000525,
+   "abrir": 0.000519,
    "motivo_abrir": null,
-   "cpu": 25.123,
-   "rss_mb": 2359.8,
+   "cpu": 24.86,
+   "rss_mb": 2303.4,
    "cortado": false,
    "limite": 90,
    "fecha": "2026-12-24",
    "dif": 0.001,
    "imagen": "img/solstice_gigapixel_p1.webp",
-   "referencia": "img/referencia_gigapixel_p1_370537391.webp"
+   "referencia": "img/referencia_gigapixel_p1_887166296.webp"
   },
   "solstice:abismo:portada": {
    "clase": "ok",
-   "pagina": 0.522573,
+   "pagina": 0.481443,
    "motivo": null,
    "clase_abrir": "ok",
-   "abrir": 0.000446,
+   "abrir": 0.000584,
    "motivo_abrir": null,
-   "cpu": 2.634,
-   "rss_mb": 1159.1,
+   "cpu": 2.546,
+   "rss_mb": 992.4,
    "cortado": false,
    "limite": 90,
    "fecha": "2026-12-24",
@@ -8486,13 +8486,13 @@ window.ARENA = {
   },
   "solstice:malla:portada": {
    "clase": "ok",
-   "pagina": 0.666719,
+   "pagina": 0.652278,
    "motivo": null,
    "clase_abrir": "ok",
-   "abrir": 0.000516,
+   "abrir": 0.000429,
    "motivo_abrir": null,
-   "cpu": 3.022,
-   "rss_mb": 515.5,
+   "cpu": 3.169,
+   "rss_mb": 633.0,
    "cortado": false,
    "limite": 90,
    "fecha": "2026-12-24",
@@ -8501,195 +8501,195 @@ window.ARENA = {
   },
   "solstice:infinito:portada": {
    "clase": "ok",
-   "pagina": 0.161995,
+   "pagina": 0.054116,
    "motivo": null,
    "clase_abrir": "ok",
-   "abrir": 0.071455,
+   "abrir": 0.067226,
    "motivo_abrir": null,
-   "cpu": 0.473,
-   "rss_mb": 241.7,
+   "cpu": 0.39,
+   "rss_mb": 193.4,
    "cortado": false,
    "limite": 90,
    "fecha": "2026-12-24",
-   "dif": 2.218,
+   "dif": 0.031,
    "imagen": "img/solstice_infinito_p1.webp",
-   "referencia": "img/referencia_infinito_p1_370537391.webp"
+   "referencia": "img/referencia_infinito_p1_887166296.webp"
   },
   "solstice:babel:portada": {
    "clase": "ok",
-   "pagina": 2.334158,
+   "pagina": 2.417963,
    "motivo": null,
    "clase_abrir": "ok",
-   "abrir": 0.000479,
+   "abrir": 0.000504,
    "motivo_abrir": null,
-   "cpu": 17.554,
-   "rss_mb": 35.3,
+   "cpu": 17.787,
+   "rss_mb": 35.4,
    "cortado": false,
    "limite": 90,
    "fecha": "2026-12-24",
-   "dif": 0.142,
+   "dif": 0.25,
    "imagen": "img/solstice_babel_p1.webp",
-   "referencia": "img/referencia_babel_p1_370537391.webp"
+   "referencia": "img/referencia_babel_p1_887166296.webp"
   },
   "solstice:oraculo:portada": {
    "clase": "ok",
-   "pagina": 0.427633,
+   "pagina": 0.433625,
    "motivo": null,
    "clase_abrir": "ok",
-   "abrir": 0.000287,
+   "abrir": 0.00022,
    "motivo_abrir": null,
-   "cpu": 0.063,
-   "rss_mb": 87.6,
+   "cpu": 0.062,
+   "rss_mb": 85.3,
    "cortado": false,
    "limite": 90,
    "fecha": "2026-12-24",
-   "dif": 0.399,
+   "dif": 0.403,
    "imagen": "img/solstice_oraculo_p1.webp",
-   "referencia": "img/referencia_oraculo_p1_370537391.webp"
+   "referencia": "img/referencia_oraculo_p1_887166296.webp"
   },
   "solstice:firmamento:portada": {
    "clase": "ok",
-   "pagina": 1.196444,
+   "pagina": 1.236823,
    "motivo": null,
    "clase_abrir": "ok",
-   "abrir": 0.000585,
+   "abrir": 0.000485,
    "motivo_abrir": null,
    "cpu": 0.074,
-   "rss_mb": 96.5,
+   "rss_mb": 97.8,
    "cortado": false,
    "limite": 90,
    "fecha": "2026-12-24",
    "dif": 0.0,
    "imagen": "img/solstice_firmamento_p1.webp",
-   "referencia": "img/referencia_firmamento_p1_370537391.webp"
+   "referencia": "img/referencia_firmamento_p1_887166296.webp"
   },
   "solstice:enigma:portada": {
    "clase": "ok",
-   "pagina": 2.737005,
+   "pagina": 2.815765,
    "motivo": null,
    "clase_abrir": "ok",
-   "abrir": 0.000364,
+   "abrir": 0.000459,
    "motivo_abrir": null,
-   "cpu": 0.181,
-   "rss_mb": 183.8,
+   "cpu": 0.189,
+   "rss_mb": 181.0,
    "cortado": false,
    "limite": 90,
    "fecha": "2026-12-24",
    "dif": 0.0,
    "imagen": "img/solstice_enigma_p1.webp",
-   "referencia": "img/referencia_enigma_p1_370537391.webp"
+   "referencia": "img/referencia_enigma_p1_887166296.webp"
   },
   "solstice:guiones:portada": {
    "clase": "ok",
-   "pagina": 0.054494,
+   "pagina": 0.047155,
    "motivo": null,
    "clase_abrir": "ok",
-   "abrir": 0.000616,
+   "abrir": 0.000494,
    "motivo_abrir": null,
-   "cpu": 0.07,
-   "rss_mb": 32.8,
+   "cpu": 0.065,
+   "rss_mb": 33.7,
    "cortado": false,
    "limite": 90,
    "fecha": "2026-12-24",
-   "dif": 0.015,
+   "dif": 0.006,
    "imagen": "img/solstice_guiones_p1.webp",
-   "referencia": "img/referencia_guiones_p1_370537391.webp"
+   "referencia": "img/referencia_guiones_p1_887166296.webp"
   },
   "solstice:ovillo:portada": {
    "clase": "ok",
-   "pagina": 3.549845,
+   "pagina": 3.783684,
    "motivo": null,
    "clase_abrir": "ok",
-   "abrir": 0.000525,
+   "abrir": 0.000412,
    "motivo_abrir": null,
-   "cpu": 22.049,
-   "rss_mb": 974.2,
+   "cpu": 23.132,
+   "rss_mb": 863.2,
    "cortado": false,
    "limite": 90,
    "fecha": "2026-12-24",
-   "dif": 0.334,
+   "dif": 0.328,
    "imagen": "img/solstice_ovillo_p1.webp",
-   "referencia": "img/referencia_ovillo_p1_370537391.webp"
+   "referencia": "img/referencia_ovillo_p1_887166296.webp"
   },
   "solstice:cebolla:portada": {
    "clase": "ok",
-   "pagina": 1.242932,
+   "pagina": 1.260955,
    "motivo": null,
    "clase_abrir": "ok",
-   "abrir": 0.000744,
+   "abrir": 0.000458,
    "motivo_abrir": null,
-   "cpu": 1.364,
-   "rss_mb": 149.5,
+   "cpu": 1.388,
+   "rss_mb": 151.0,
    "cortado": false,
    "limite": 90,
    "fecha": "2026-12-24",
-   "dif": 0.421,
+   "dif": 0.171,
    "imagen": "img/solstice_cebolla_p1.webp",
-   "referencia": "img/referencia_cebolla_p1_370537391.webp"
+   "referencia": "img/referencia_cebolla_p1_887166296.webp"
   },
   "solstice:helipuerto:portada": {
    "clase": "ok",
-   "pagina": 2.263381,
+   "pagina": 2.72155,
    "motivo": null,
    "clase_abrir": "ok",
-   "abrir": 0.000423,
+   "abrir": 0.000461,
    "motivo_abrir": null,
-   "cpu": 14.652,
-   "rss_mb": 1274.9,
+   "cpu": 18.25,
+   "rss_mb": 1176.4,
    "cortado": false,
    "limite": 90,
    "fecha": "2026-12-24",
-   "dif": 0.156,
+   "dif": 0.147,
    "imagen": "img/solstice_helipuerto_p1.webp",
-   "referencia": "img/referencia_helipuerto_p1_370537391.webp"
+   "referencia": "img/referencia_helipuerto_p1_887166296.webp"
   },
   "solstice:infinito:aleatoria": {
    "clase": "ok",
-   "pagina": 1.394001,
+   "pagina": 1.581136,
    "motivo": null,
    "clase_abrir": "ok",
-   "abrir": 0.058218,
+   "abrir": 0.059949,
    "motivo_abrir": null,
-   "cpu": 2.231,
-   "rss_mb": 681.9,
+   "cpu": 2.818,
+   "rss_mb": 801.4,
    "cortado": false,
    "limite": 90,
    "fecha": "2026-12-24",
-   "dif": 1.327,
+   "dif": 3.079,
    "imagen": "img/solstice_infinito_p982335.webp",
-   "referencia": "img/referencia_infinito_p982335_370537391.webp"
+   "referencia": "img/referencia_infinito_p982335_887166296.webp"
   },
   "solstice:infinito:honda": {
    "clase": "ok",
-   "pagina": 1.157586,
+   "pagina": 1.716452,
    "motivo": null,
    "clase_abrir": "ok",
-   "abrir": 0.060676,
+   "abrir": 0.068097,
    "motivo_abrir": null,
-   "cpu": 1.905,
-   "rss_mb": 670.6,
+   "cpu": 3.216,
+   "rss_mb": 834.4,
    "cortado": false,
    "limite": 90,
    "fecha": "2026-12-24",
-   "dif": 0.056,
+   "dif": 1.533,
    "imagen": "img/solstice_infinito_p999999.webp",
-   "referencia": "img/referencia_infinito_p999999_370537391.webp"
+   "referencia": "img/referencia_infinito_p999999_887166296.webp"
   },
   "solstice:babel:zoom": {
    "clase": "ok",
-   "pagina": 2.916501,
+   "pagina": 2.529162,
    "motivo": null,
    "clase_abrir": "ok",
-   "abrir": 0.000172,
+   "abrir": 9.4e-05,
    "motivo_abrir": null,
-   "cpu": 20.004,
-   "rss_mb": 35.2,
+   "cpu": 17.549,
+   "rss_mb": 35.0,
    "cortado": false,
    "limite": 90,
    "fecha": "2026-12-24",
-   "dif": 0.204,
+   "dif": 0.284,
    "imagen": "img/solstice_babel_p2.webp",
-   "referencia": "img/referencia_babel_p2_370537391.webp"
+   "referencia": "img/referencia_babel_p2_887166296.webp"
   },
   "corchete:fractal:portada": {
    "clase": "limite",
