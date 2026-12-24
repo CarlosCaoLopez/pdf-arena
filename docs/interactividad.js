@@ -291,6 +291,13 @@ window.ARENA_INTERACTIVIDAD = {
    "nota": "BobMaxxing y gracias Claude por hacer que RPG funcione en Mac",
    "autor": "javieratomic",
    "emoji": null
+  },
+  {
+   "id": "h1st0ry",
+   "nombre": "H1st0ry 0.1.1",
+   "nota": "motor propio en Rust, sin dependencias",
+   "autor": "felipe9962",
+   "emoji": null
   }
  ],
  "resultados": {
@@ -1179,6 +1186,29 @@ window.ARENA_INTERACTIVIDAD = {
    },
    "abrir": 1.81,
    "zoom1000": 4.36,
+   "estados": {
+    "scroll": "ok",
+    "zoom": "ok",
+    "gigante": "ok"
+   },
+   "dibujo": {}
+  },
+  "h1st0ry": {
+   "inter": 0.9643,
+   "ms": {
+    "scroll": 1.54,
+    "salto": 2.43,
+    "zoom": 6.7,
+    "gigante": 524.77
+   },
+   "notas": {
+    "scroll": 1.0,
+    "salto": 1.0,
+    "zoom": 1.0,
+    "gigante": 0.8571
+   },
+   "abrir": 0.21,
+   "zoom1000": 2.42,
    "estados": {
     "scroll": "ok",
     "zoom": "ok",
